@@ -21,6 +21,7 @@ any art or the table.
 
 usage: python3 tools/make_stages.py
 """
+import math
 import os
 import random
 import sys
@@ -34,6 +35,7 @@ import pngcode  # noqa: E402
 
 BG_DIR = os.path.join("sprites", "bg")
 MAX_BG_COLOURS = 4
+MAX_VISIBLE = 14               # roadside objects in any 60-segment stretch (the draw distance)
 ROWS = 5
 LENGTH = 1500                  # segments of road per stage before the fork / goal
 FORK_LEN = 40
@@ -125,7 +127,7 @@ def road(rng, curvy, hilly):
     return out
 
 
-def stage(n, bg_png=None):
+def stage(n, bg_png=None, thin=1.0):
     """The stage file's text. bg_png: per BG layer (top, height, [colours]) of
     its PNG; None writes the table's procedural layers instead."""
     (name, top, hor, far, g1, g2, acc, bgs, deco, curvy, hilly, goal) = STAGES[n - 1]
@@ -148,7 +150,7 @@ def stage(n, bg_png=None):
           col("road1", (128, 128, 136)), col("road2", STONE),
           col("rumble1", WHITE), col("rumble2", acc), col("lane", WHITE)]
     for k, (shape, x, every) in enumerate(deco):
-        L.append(f"DECO, {k}, {shape}, {x}, {every}")
+        L.append(f"DECO, {k}, {shape}, {x}, {math.ceil(every * thin)}")
     L.append("STRAIGHT, 60")
     L += road(rng, curvy, hilly)
     if goal is None:
@@ -192,14 +194,25 @@ def art_colours(im):
     """The art's opaque colours (at most MAX_BG_COLOURS: more are reduced) and
     the art with them."""
     im = im.convert("RGBA")
-    cols = sorted({p[:3] for p in im.getdata() if p[3] >= 20})
+    cols = sorted({p[:3] for p in im.convert("RGBA").get_flattened_data() if p[3] >= 20})
     if len(cols) > MAX_BG_COLOURS:
         alpha = im.getchannel("A")
         q = im.convert("RGB").quantize(MAX_BG_COLOURS, dither=Image.Dither.NONE).convert("RGB")
         im = q.convert("RGBA")
         im.putalpha(alpha)
-        cols = sorted({p[:3] for p in im.getdata() if p[3] >= 20})
+        cols = sorted({p[:3] for p in im.convert("RGBA").get_flattened_data() if p[3] >= 20})
     return cols, im
+
+
+def max_visible(tr, dd=60):
+    """Most objects on any dd consecutive segments."""
+    c = [len(o) for o in tr.objs]
+    run = sum(c[:dd])
+    peak = run
+    for i in range(dd, len(c)):
+        run += c[i] - c[i - dd]
+        peak = max(peak, run)
+    return peak
 
 
 def write_stage(n, tracks):
@@ -222,10 +235,19 @@ def write_stage(n, tracks):
         coded = os.path.join(ROOT, bg_file(n, k))
         if not os.path.exists(coded):
             art.save(coded)                        # a stand-in until it is coded below
-    with open(path, "w") as fh:
-        fh.write(stage(n, bg))
-    pal, shapes = load_shapes()
-    tr = H.Track(path, pal, shapes, game_dir=ROOT)
+    # thin the scenery out evenly until no stretch of road shows too much
+    thin = 1.0
+    while True:
+        with open(path, "w") as fh:
+            fh.write(stage(n, bg, thin))
+        pal, shapes = load_shapes()
+        tr = H.Track(path, pal, shapes, game_dir=ROOT)
+        peak = max_visible(tr)
+        if peak <= MAX_VISIBLE:
+            break
+        thin *= peak / MAX_VISIBLE * 1.02
+    if thin > 1:
+        print(f"stage {n}: scenery thinned x{thin:.2f} (peak now {peak} objects in view)")
     asg = tr.phys_palette(shapes)[0]
     for k, (art, (_, _, cols)) in enumerate(zip(arts, bg)):
         codes = {c: asg[tr.pal.find(f"bg{k}c{i}")] for i, c in enumerate(cols)}

@@ -18,9 +18,9 @@ COLOR, road2, 150, 150, 160
 COLOR, rumble1, 250, 250, 250
 COLOR, rumble2, 200, 60, 50
 COLOR, lane, 250, 250, 250
-DECO, 0, tower, -2.6, 29
-DECO, 1, buoy, 1.8, 9
-DECO, 2, buoy, -1.8, 15
+DECO, 0, tower, -2.6, 32
+DECO, 1, buoy, 1.8, 10
+DECO, 2, buoy, -1.8, 17
 STRAIGHT, 60
 SEG, 29, 63, 17, -1, -2
 SEG, 33, 34, 33, -3, 0

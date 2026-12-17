@@ -17,9 +17,9 @@ COLOR, road2, 150, 150, 160
 COLOR, rumble1, 250, 250, 250
 COLOR, rumble2, 140, 170, 120
 COLOR, lane, 250, 250, 250
-DECO, 0, boulder, -1.7, 8
-DECO, 1, boulder, 1.9, 11
-DECO, 2, rockarch, 3.0, 71
+DECO, 0, boulder, -1.7, 9
+DECO, 1, boulder, 1.9, 13
+DECO, 2, rockarch, 3.0, 78
 STRAIGHT, 60
 SEG, 39, 52, 37, 0, -4
 SEG, 15, 69, 16, 1, 2

@@ -18,10 +18,10 @@ COLOR, road2, 150, 150, 160
 COLOR, rumble1, 250, 250, 250
 COLOR, rumble2, 190, 45, 35
 COLOR, lane, 250, 250, 250
-DECO, 0, palm, -1.7, 9
-DECO, 1, palm, 1.8, 11
-DECO, 2, umbrella, 2.6, 23
-DECO, 3, lighthouse, -3.2, 151
+DECO, 0, palm, -1.7, 12
+DECO, 1, palm, 1.8, 15
+DECO, 2, umbrella, 2.6, 31
+DECO, 3, lighthouse, -3.2, 199
 STRAIGHT, 60
 SEG, 16, 45, 17, 1, 0
 SEG, 33, 71, 39, -1, 4

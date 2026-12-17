@@ -18,8 +18,8 @@ COLOR, road2, 150, 150, 160
 COLOR, rumble1, 250, 250, 250
 COLOR, rumble2, 190, 45, 35
 COLOR, lane, 250, 250, 250
-DECO, 0, fence, 1.6, 3
-DECO, 1, farmhouse, -2.8, 113
+DECO, 0, fence, 1.6, 6
+DECO, 1, farmhouse, -2.8, 190
 STRAIGHT, 60
 SEG, 34, 42, 24, -2, 8
 SEG, 35, 45, 32, 6, -8
