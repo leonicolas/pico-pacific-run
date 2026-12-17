@@ -1,0 +1,5 @@
+' Milestone 1 placeholder route: 1 forks to 2 (left) or 3 (right)
+ROWS, 2
+STAGE, 1, tracks/s1.trk
+STAGE, 2, tracks/s2.trk
+STAGE, 3, tracks/s3.trk

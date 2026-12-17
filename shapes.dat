@@ -1,0 +1,23 @@
+' Pacific Run shapes - Milestone 1 placeholders (flat boxes).
+' The player's car is a simple red wedge until the real convertible is drawn.
+COLOR, carbody, 220, 30, 30
+COLOR, carglass, 120, 200, 240
+COLOR, signbg, 30, 90, 40
+COLOR, signfg, 250, 250, 250
+COLOR, palm, 40, 140, 60
+COLOR, trunk, 140, 90, 50
+SHIPS, car, car, car, car
+SHAPE, car, SOLID, 0.18
+POLY, carbody, -0.18, 0, 0.18, 0, 0.15, 0.08, -0.15, 0.08
+POLY, carglass, -0.09, 0.08, 0.09, 0.08, 0.06, 0.12, -0.06, 0.12
+END
+SHAPE, forksign, SOLID, 0.3
+POLY, signbg, -0.3, 0.5, 0.3, 0.5, 0.3, 0.9, -0.3, 0.9
+POLY, signfg, -0.25, 0.65, -0.05, 0.65, -0.05, 0.75, -0.25, 0.75
+POLY, signfg, 0.05, 0.65, 0.25, 0.65, 0.25, 0.75, 0.05, 0.75
+POLY, trunk, -0.02, 0, 0.02, 0, 0.02, 0.5, -0.02, 0.5
+END
+SHAPE, palm, DECO, 0.1
+POLY, trunk, -0.03, 0, 0.03, 0, 0.02, 0.8, -0.02, 0.8
+POLY, palm, -0.3, 0.75, 0.3, 0.75, 0, 0.95
+END
