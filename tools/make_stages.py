@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Write Pacific Run's 15 stages (tracks/stageNN.trk) and tracks/route.dat.
+"""Write Pacific Run's 15 stages (tracks/stageNN.trk) and tracks/route.dat,
+and code each stage's backdrop PNGs for its palette.
 
 Each stage is an original theme from the design spec (section 5.3/5.6): its
 own sky, ground, road edge accent, horizon layers and roadside scenery (one
@@ -8,12 +9,31 @@ seeded random sequence of curves and hills, so the files are the same every
 run; tune a stage by changing its row in STAGES (or edit the .trk by hand and
 stop regenerating it).
 
+Backdrops: every BG layer of a stage is a PNG you can replace,
+sprites/bg/stageNN-K-art.png (true colour, 320 wide, alpha = see-through,
+any height: its bottom row stays where the table puts it). A missing art file
+is drawn from the table's procedural layer (MOUNTAINS / HILLS / CITY). The
+script declares the art's colours in the stage (COLOR, bgKcI, ...; up to
+MAX_BG_COLOURS a layer, more are reduced), works out the stage's palette as
+the engine will (the port's PalBuild) and writes sprites/bg/stageNN-K.png
+with each pixel on its colour's palette index. Run it again after editing
+any art or the table.
+
 usage: python3 tools/make_stages.py
 """
 import os
 import random
+import sys
+
+from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "engine", "tools"))
+import engine as H  # noqa: E402
+import pngcode  # noqa: E402
+
+BG_DIR = os.path.join("sprites", "bg")
+MAX_BG_COLOURS = 4
 ROWS = 5
 LENGTH = 1500                  # segments of road per stage before the fork / goal
 FORK_LEN = 40
@@ -29,7 +49,7 @@ STAGES = [
      [("HILLS", 92, 28, 0.25, 11, (150, 190, 210), (185, 215, 228))],
      [("palm", -1.7, 9), ("palm", 1.8, 11), ("umbrella", 2.6, 23), ("lighthouse", -3.2, 151)], 3, 3, None),
     ("Redwood Pass", (30, 80, 200), (170, 210, 240), (40, 90, 60), (30, 110, 50), (24, 96, 42), (170, 80, 40),
-     [("MOUNTAINS", 80, 40, 0.2, 21, (90, 120, 140), (130, 160, 180)), ("HILLS", 100, 20, 0.45, 22, (30, 80, 45), (40, 100, 55))],
+     [("MOUNTAINS", 76, 44, 0.2, 21, (90, 120, 140), (130, 160, 180))],
      [("pine", -1.6, 5), ("pine", 1.7, 6), ("logs", 2.4, 41)], 5, 6, None),
     ("Salt Flats", (110, 160, 230), (240, 245, 250), (235, 230, 225), (240, 238, 232), (228, 226, 220), (230, 120, 150),
      [("MOUNTAINS", 96, 24, 0.15, 31, (190, 190, 210), (215, 215, 230))],
@@ -59,7 +79,7 @@ STAGES = [
      [("MOUNTAINS", 78, 42, 0.2, 111, (150, 170, 200), WHITE)],
      [("snowpine", -1.6, 6), ("snowpine", 1.7, 7), ("chalet", 3.0, 89)], 5, 6, "Snowline Lodge"),
     ("Neon City", (20, 20, 70), (200, 60, 160), (40, 40, 60), (60, 60, 70), (52, 52, 62), (250, 60, 180),
-     [("CITY", 76, 44, 0.3, 121, (30, 30, 60), (250, 80, 200))],
+     [("CITY", 80, 40, 0.3, 121, (30, 30, 60), (250, 80, 200))],
      [("tower", -2.0, 7), ("tower", 2.1, 9), ("billboard", -3.0, 23)], 4, 1, "Neon Plaza"),
     ("Canyon Run", (30, 80, 200), (250, 200, 160), (170, 80, 50), (170, 80, 50), (156, 72, 44), (140, 170, 120),
      [("MOUNTAINS", 80, 40, 0.2, 131, (150, 70, 45), (200, 120, 80))],
@@ -105,7 +125,9 @@ def road(rng, curvy, hilly):
     return out
 
 
-def stage(n):
+def stage(n, bg_png=None):
+    """The stage file's text. bg_png: per BG layer (top, height, [colours]) of
+    its PNG; None writes the table's procedural layers instead."""
     (name, top, hor, far, g1, g2, acc, bgs, deco, curvy, hilly, goal) = STAGES[n - 1]
     r = row_of(n)
     rng = random.Random(1000 + n)
@@ -116,7 +138,12 @@ def stage(n):
     L += [col("skytop", top), col("skybot", hor), "SKY, skytop, skybot",
           "BG, PNG, 12, 24, 0.15, sprites/clouds.png"]
     for k, (kind, t, h, par, seed, a, b) in enumerate(bgs):
-        L += [col(f"bg{k}a", a), col(f"bg{k}b", b), f"BG, {kind}, {t}, {h}, {par}, {seed}, bg{k}a, bg{k}b"]
+        if bg_png is None:
+            L += [col(f"bg{k}a", a), col(f"bg{k}b", b), f"BG, {kind}, {t}, {h}, {par}, {seed}, bg{k}a, bg{k}b"]
+        else:
+            pt, ph, cols = bg_png[k]
+            L += [col(f"bg{k}c{i}", c) for i, c in enumerate(cols)]
+            L.append(f"BG, PNG, {pt}, {ph}, {par}, {bg_file(n, k)}")
     L += [col("far", far), col("grass1", g1), col("grass2", g2),
           col("road1", (128, 128, 136)), col("road2", STONE),
           col("rumble1", WHITE), col("rumble2", acc), col("lane", WHITE)]
@@ -131,17 +158,91 @@ def stage(n):
     return "\n".join(L) + "\n"
 
 
+def bg_file(n, k, art=False):
+    return os.path.join(BG_DIR, f"stage{n:02d}-{k}{'-art' if art else ''}.png").replace(os.sep, "/")
+
+
+def load_shapes():
+    pal = H.Palette()
+    return pal, H.Shapes(os.path.join(ROOT, "shapes.dat"), pal)
+
+
+def default_art(n, path):
+    """Draw stage n's procedural BG layers (as the engine would) into true-colour
+    art files."""
+    pal, shapes = load_shapes()
+    with open(path, "w") as fh:
+        fh.write(stage(n))
+    tr = H.Track(path, pal, shapes, game_dir=ROOT)
+    at = H.build_atlas(tr)
+    for k, b in enumerate(tr.bg[1:]):          # [0] is the clouds
+        im = Image.new("RGBA", (320, b["h"]), (0, 0, 0, 0))
+        src, px = at.load(), im.load()
+        for y in range(b["h"]):
+            for x in range(320):
+                l = src[x, b["src"] + y]
+                if l:
+                    px[x, y] = H.rgb_tuple(tr.pal.rgb[l]) + (255,)
+        if not os.path.exists(os.path.join(ROOT, bg_file(n, k, True))):
+            im.save(os.path.join(ROOT, bg_file(n, k, True)))
+            print(f"{bg_file(n, k, True)}: drawn from the {STAGES[n - 1][7][k][0]} layer")
+
+
+def art_colours(im):
+    """The art's opaque colours (at most MAX_BG_COLOURS: more are reduced) and
+    the art with them."""
+    im = im.convert("RGBA")
+    cols = sorted({p[:3] for p in im.getdata() if p[3] >= 20})
+    if len(cols) > MAX_BG_COLOURS:
+        alpha = im.getchannel("A")
+        q = im.convert("RGB").quantize(MAX_BG_COLOURS, dither=Image.Dither.NONE).convert("RGB")
+        im = q.convert("RGBA")
+        im.putalpha(alpha)
+        cols = sorted({p[:3] for p in im.getdata() if p[3] >= 20})
+    return cols, im
+
+
+def write_stage(n, tracks):
+    path = os.path.join(tracks, f"stage{n:02d}.trk")
+    os.makedirs(os.path.join(ROOT, BG_DIR), exist_ok=True)
+    layers = STAGES[n - 1][7]
+    if any(not os.path.exists(os.path.join(ROOT, bg_file(n, k, True))) for k in range(len(layers))):
+        default_art(n, path)
+    bg, arts = [], []
+    for k, (kind, t, h, *_rest) in enumerate(layers):
+        art = Image.open(os.path.join(ROOT, bg_file(n, k, True)))
+        if art.width != 320:
+            raise SystemExit(f"{bg_file(n, k, True)}: must be 320 pixels wide")
+        cols, art = art_colours(art)
+        top = t + h - art.height                   # keep the bottom row in place
+        if top < 0:
+            raise SystemExit(f"{bg_file(n, k, True)}: too tall ({art.height} rows, at most {t + h})")
+        bg.append((top, art.height, cols))
+        arts.append(art)
+        coded = os.path.join(ROOT, bg_file(n, k))
+        if not os.path.exists(coded):
+            art.save(coded)                        # a stand-in until it is coded below
+    with open(path, "w") as fh:
+        fh.write(stage(n, bg))
+    pal, shapes = load_shapes()
+    tr = H.Track(path, pal, shapes, game_dir=ROOT)
+    asg = tr.phys_palette(shapes)[0]
+    for k, (art, (_, _, cols)) in enumerate(zip(arts, bg)):
+        codes = {c: asg[tr.pal.find(f"bg{k}c{i}")] for i, c in enumerate(cols)}
+        if 0 in codes.values():
+            raise SystemExit(f"stage {n} layer {k}: a colour landed on index 0 (see-through)")
+        pngcode.encode_codes(art, codes).save(os.path.join(ROOT, bg_file(n, k)))
+    return os.path.basename(path)
+
+
 def main():
     tracks = os.path.join(ROOT, "tracks")
     route = ["' Pacific Run route - generated by tools/make_stages.py", f"ROWS, {ROWS}"]
     for n in range(1, len(STAGES) + 1):
-        f = f"stage{n:02d}.trk"
-        with open(os.path.join(tracks, f), "w") as fh:
-            fh.write(stage(n))
-        route.append(f"STAGE, {n}, tracks/{f}")
+        route.append(f"STAGE, {n}, tracks/{write_stage(n, tracks)}")
     with open(os.path.join(tracks, "route.dat"), "w") as fh:
         fh.write("\n".join(route) + "\n")
-    print(f"{len(STAGES)} stages -> tracks/")
+    print(f"{len(STAGES)} stages -> tracks/, backdrops -> {BG_DIR}/")
 
 
 if __name__ == "__main__":

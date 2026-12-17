@@ -30,7 +30,7 @@ Everything is original: the name, the car, the stages, the art and the music. Do
 ## Art
 
 - Vehicles and scenery are PNG sprites, not polygons. `tools/make_art.py` draws the original placeholder art (scenery drawings in `tools/scenery.py`) as several sprite sheets:
-  - `vehicles`: the 5 x 3 player car frames (steering left to right, uphill / level / downhill) at half their on-screen size (the engine doubles them), the four traffic vehicles (`TRAFFIC, sedan, van, truck, hatch`), the fork sign and the goal arch;
+  - `vehicles`: the 5 x 3 player car frames (steering left to right, uphill / level / downhill) at half their on-screen size (the engine doubles them), the four traffic vehicles (`TRAFFIC, sedan, van, truck, hatch`, each with turned frames `_l`/`_r` that the engine shows from the road's heading on screen), the fork sign and the goal arch;
   - one sheet per scenery theme: `coast`, `forest`, `plain`, `harbour`, `farm`, `desert`, `lava`.
 - It writes `sprites/<sheet>-art.png` and `sprites/clouds-art.png` (true colour, to view or edit), the device-coded `sprites/<sheet>.png` and `sprites/clouds.png` that `LOAD PNG` reads (`engine/tools/pngcode.py`), and the generated block of `shapes.dat` (pinned colours, `PLAYER`, `VEHICLES`, `TRAFFIC`, one `SHEET` per sheet followed by its `SPRITE` lines).
 - All art uses the 8 pinned colours listed in `make_art.py`. Each one owns a palette index in every stage; the stage's own colours share the other 7. After hand-editing a `*-art.png`, run `python3 tools/make_art.py --recode`. Running it without `--recode` redraws the art from scratch.
@@ -39,6 +39,8 @@ Everything is original: the name, the car, the stages, the art and the music. Do
 ## Stages
 
 - `tools/make_stages.py` writes the 15 stages (`tracks/stage01.trk` .. `stage15.trk`) and `tracks/route.dat` from its `STAGES` table: name, sky, ground, rumble accent, BG layers, scenery `DECO`s, curviness, hilliness, and the goal name for row 5. Roads are seeded random curves and hills (deterministic), about 1,500 segments plus the fork or goal.
+- Backdrops are PNGs you can replace: `sprites/bg/stageNN-K-art.png` (true colour, 320 wide, alpha see-through, any height; its bottom row stays where the table's layer ends). A missing art file is drawn from the table's procedural layer. The script declares the art's colours in the stage (`COLOR, bgKcI`; up to 4 per layer, more are reduced), computes the stage palette with the engine port, and writes the device file `sprites/bg/stageNN-K.png` with each pixel on its colour's palette index. **Run `python3 tools/make_stages.py` after editing any backdrop art or the table**: a stale coded file shows wrong colours. On VGA (fixed palette) these backdrops show approximate colours.
+- Atlas budget per stage: vehicles sheet 116 + clouds 24 + theme sheet + backdrops <= 236 rows; `check.py` rejects a stage that does not fit.
 - Road colours reuse pinned colours on purpose (white lane and rumble, grey `road2`) so they cost no palette index.
 - Rows 1-4 end with fork signs and `FORK, 40`; row 5 ends with the goal arch and `GOAL`. `TIME` per row and `CARS` per row are in the script.
 

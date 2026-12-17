@@ -7,9 +7,9 @@ COLOR, skytop, 30, 80, 200
 COLOR, skybot, 230, 200, 150
 SKY, skytop, skybot
 BG, PNG, 12, 24, 0.15, sprites/clouds.png
-COLOR, bg0a, 170, 90, 60
-COLOR, bg0b, 200, 140, 90
-BG, MOUNTAINS, 84, 36, 0.2, 61, bg0a, bg0b
+COLOR, bg0c0, 170, 90, 60
+COLOR, bg0c1, 200, 140, 90
+BG, PNG, 84, 36, 0.2, sprites/bg/stage06-0.png
 COLOR, far, 190, 110, 70
 COLOR, grass1, 180, 90, 50
 COLOR, grass2, 166, 80, 44
