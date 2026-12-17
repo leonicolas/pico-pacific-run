@@ -9,17 +9,20 @@ seeded random sequence of curves and hills, so the files are the same every
 run; tune a stage by changing its row in STAGES (or edit the .trk by hand and
 stop regenerating it).
 
-Backdrops: every BG layer of a stage is a PNG you can replace,
-sprites/bg/stageNN-K-art.png (true colour, 320 wide, alpha = see-through,
-any height: its bottom row stays where the table puts it). A missing art file
-is drawn from the table's procedural layer (MOUNTAINS / HILLS / CITY). The
-script declares the art's colours in the stage (COLOR, bgKcI, ...; up to
+Backdrops: every BG layer of a stage is sprites/bg/stageNN-K.png, the file
+the game loads. It is "coded" (each pixel on its colour's palette index for
+that stage), so it looks off-colour on a PC. To replace one, save a
+normal-colour PNG over it (320 wide, alpha = see-through, any height: its
+bottom row stays where the table puts the layer) and run this script. It
+declares the art's colours in the stage (COLOR, bgKcI, ...; up to
 MAX_BG_COLOURS a layer, more are reduced), works out the stage's palette as
-the engine will (the port's PalBuild) and writes sprites/bg/stageNN-K.png
-with each pixel on its colour's palette index. Run it again after editing
-any art or the table.
+the engine will (the port's PalBuild) and codes the file in place. A coded
+file is decoded first, so the script can always be run again; a missing file
+is drawn from the table's procedural layer. --export N K out.png writes
+stage N's layer K in normal colour, to edit. Run the script after editing the
+table, too.
 
-usage: python3 tools/make_stages.py
+usage: python3 tools/make_stages.py [--export N K out.png]
 """
 import math
 import os
@@ -160,8 +163,8 @@ def stage(n, bg_png=None, thin=1.0):
     return "\n".join(L) + "\n"
 
 
-def bg_file(n, k, art=False):
-    return os.path.join(BG_DIR, f"stage{n:02d}-{k}{'-art' if art else ''}.png").replace(os.sep, "/")
+def bg_file(n, k):
+    return os.path.join(BG_DIR, f"stage{n:02d}-{k}.png").replace(os.sep, "/")
 
 
 def load_shapes():
@@ -170,13 +173,14 @@ def load_shapes():
 
 
 def default_art(n, path):
-    """Draw stage n's procedural BG layers (as the engine would) into true-colour
-    art files."""
+    """Stage n's procedural BG layers (as the engine draws them) in normal
+    colour: {layer: image}. Leaves the procedural stage file at path."""
     pal, shapes = load_shapes()
     with open(path, "w") as fh:
         fh.write(stage(n))
     tr = H.Track(path, pal, shapes, game_dir=ROOT)
     at = H.build_atlas(tr)
+    out = {}
     for k, b in enumerate(tr.bg[1:]):          # [0] is the clouds
         im = Image.new("RGBA", (320, b["h"]), (0, 0, 0, 0))
         src, px = at.load(), im.load()
@@ -185,9 +189,24 @@ def default_art(n, path):
                 l = src[x, b["src"] + y]
                 if l:
                     px[x, y] = H.rgb_tuple(tr.pal.rgb[l]) + (255,)
-        if not os.path.exists(os.path.join(ROOT, bg_file(n, k, True))):
-            im.save(os.path.join(ROOT, bg_file(n, k, True)))
-            print(f"{bg_file(n, k, True)}: drawn from the {STAGES[n - 1][7][k][0]} layer")
+        out[k] = im
+    return out
+
+
+def decode_bg(path, k, im):
+    """A coded backdrop back to normal colour, from the stage file it was
+    coded for (its bgKcI colours and their palette indices)."""
+    pal, shapes = load_shapes()
+    tr = H.Track(path, pal, shapes, game_dir=ROOT)
+    asg = tr.phys_palette(shapes)[0]
+    colours, i = {}, 0
+    while tr.pal.find(f"bg{k}c{i}") >= 0:
+        l = tr.pal.find(f"bg{k}c{i}")
+        colours.setdefault(asg[l], H.rgb_tuple(tr.pal.rgb[l]))
+        i += 1
+    if not colours:
+        raise SystemExit(f"{os.path.relpath(path, ROOT)}: no bg{k}c colours to decode its backdrop with")
+    return pngcode.decode(im, colours)
 
 
 def art_colours(im):
@@ -219,22 +238,33 @@ def write_stage(n, tracks):
     path = os.path.join(tracks, f"stage{n:02d}.trk")
     os.makedirs(os.path.join(ROOT, BG_DIR), exist_ok=True)
     layers = STAGES[n - 1][7]
-    if any(not os.path.exists(os.path.join(ROOT, bg_file(n, k, True))) for k in range(len(layers))):
-        default_art(n, path)
-    bg, arts = [], []
+    # each layer's art in normal colour: a PNG you dropped in as it is, a
+    # coded one decoded with the stage file it was made for, or a new drawing
+    arts = {}
+    for k in range(len(layers)):
+        f = os.path.join(ROOT, bg_file(n, k))
+        if os.path.exists(f):
+            im = Image.open(f).convert("RGBA")
+            arts[k] = decode_bg(path, k, im) if pngcode.is_coded(im) else im
+    missing = [k for k in range(len(layers)) if k not in arts]
+    if missing:
+        drawn = default_art(n, path)
+        for k in missing:
+            arts[k] = drawn[k]
+            print(f"{bg_file(n, k)}: drawn from the {layers[k][0]} layer")
+    bg, coded = [], []
     for k, (kind, t, h, *_rest) in enumerate(layers):
-        art = Image.open(os.path.join(ROOT, bg_file(n, k, True)))
+        art = arts[k]
         if art.width != 320:
-            raise SystemExit(f"{bg_file(n, k, True)}: must be 320 pixels wide")
+            raise SystemExit(f"{bg_file(n, k)}: must be 320 pixels wide")
         cols, art = art_colours(art)
         top = t + h - art.height                   # keep the bottom row in place
         if top < 0:
-            raise SystemExit(f"{bg_file(n, k, True)}: too tall ({art.height} rows, at most {t + h})")
+            raise SystemExit(f"{bg_file(n, k)}: too tall ({art.height} rows, at most {t + h})")
         bg.append((top, art.height, cols))
-        arts.append(art)
-        coded = os.path.join(ROOT, bg_file(n, k))
-        if not os.path.exists(coded):
-            art.save(coded)                        # a stand-in until it is coded below
+        coded.append(art)
+        art.save(os.path.join(ROOT, bg_file(n, k)))   # a stand-in until it is coded below
+    arts = coded
     # thin the scenery out evenly until no stretch of road shows too much
     thin = 1.0
     while True:
@@ -258,6 +288,12 @@ def write_stage(n, tracks):
 
 
 def main():
+    if len(sys.argv) == 5 and sys.argv[1] == "--export":
+        n, k, out = int(sys.argv[2]), int(sys.argv[3]), sys.argv[4]
+        path = os.path.join(ROOT, "tracks", f"stage{n:02d}.trk")
+        decode_bg(path, k, Image.open(os.path.join(ROOT, bg_file(n, k)))).save(out)
+        print(f"{out}: {bg_file(n, k)} in normal colour")
+        return
     tracks = os.path.join(ROOT, "tracks")
     route = ["' Pacific Run route - generated by tools/make_stages.py", f"ROWS, {ROWS}"]
     for n in range(1, len(STAGES) + 1):

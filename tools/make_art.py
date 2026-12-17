@@ -1,12 +1,7 @@
 #!/usr/bin/env python3
 """Generate Pacific Run's placeholder sprite art (original designs).
 
-  sprites/<sheet>-art.png  each sprite sheet in true colour (view / edit these)
-  sprites/clouds-art.png   a 320-wide cloud strip that tiles, true colour
-  sprites/<sheet>.png, sprites/clouds.png
-                           the same, coded for the device
-                           (engine/tools/pngcode.py: pinned RGB121 codes)
-
+Writes sprites/<sheet>.png and sprites/clouds.png, the files the game loads,
 and the generated block of shapes.dat: the pinned colours, then one SHEET
 line per sheet followed by its SPRITE lines. The sheets are:
 
@@ -22,10 +17,18 @@ line per sheet followed by its SPRITE lines. The sheets are:
             one scenery theme each (tools/scenery.py); a stage loads only
             the sheets it uses
 
-usage: python3 tools/make_art.py
-To hand-edit the art: edit sprites/<sheet>-art.png in the pinned colours
-below (other colours snap to the nearest one), then run with --recode to only
-re-code them.
+The device stores each PNG pixel as one of 16 colour codes, so these files
+are "coded": every pixel is its pinned colour's code (engine/tools/pngcode.py)
+and they look off-colour on a PC.
+
+usage:
+  python3 tools/make_art.py                  draw all the art from scratch
+  python3 tools/make_art.py --export SHEET out.png
+                                             a sheet in normal colour, to edit
+  python3 tools/make_art.py --recode         code every sheet you replaced
+To change art: export a sheet (or draw a new one, same size and cell layout),
+paint it in the pinned colours below (others snap to the nearest), save it
+over sprites/<sheet>.png and run --recode.
 """
 import argparse
 import math
@@ -350,30 +353,56 @@ def sheet_names():
     return ["vehicles"] + [t for t, _ in THEMES]
 
 
-def recode():
+def pinned_palette():
     pal = H.Palette()
     for n, k in pin_slots().items():
         pal.set(n, *COLOURS[n], slot=k)
+    return pal
+
+
+def save_coded(im, name, pal):
+    out, worst = pngcode.encode(im, pal)
+    out.save(os.path.join(ROOT, "sprites", f"{name}.png"))
+    print(f"sprites/{name}.png: {out.width}x{out.height}, worst colour error {worst}")
+
+
+def recode():
+    """Code in place every sheet (and the clouds) that is a normal-colour PNG:
+    one you drew or replaced. Device files already coded are left alone."""
+    pal = pinned_palette()
     for n in sheet_names() + ["clouds"]:
-        out, worst = pngcode.encode(Image.open(os.path.join(ROOT, "sprites", f"{n}-art.png")), pal)
-        out.save(os.path.join(ROOT, "sprites", f"{n}.png"))
-        print(f"sprites/{n}.png: {out.width}x{out.height}, worst colour error {worst}")
+        im = Image.open(os.path.join(ROOT, "sprites", f"{n}.png"))
+        if pngcode.is_coded(im):
+            continue
+        save_coded(im, n, pal)
+
+
+def export(name, out):
+    """A device sheet back to normal colour, to edit."""
+    slots = pin_slots()
+    im = pngcode.decode(Image.open(os.path.join(ROOT, "sprites", f"{name}.png")), {slots[n]: c for n, c in COLOURS.items()})
+    im.save(out)
+    print(f"{out}: sprites/{name}.png in normal colour")
 
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--recode", action="store_true", help="only re-code the sprites/*-art.png sheets")
+    ap.add_argument("--recode", action="store_true", help="only code the sheets you replaced with normal-colour PNGs")
+    ap.add_argument("--export", nargs=2, metavar=("SHEET", "OUT"), help="write a sheet in normal colour to OUT, to edit")
     a = ap.parse_args()
-    shapes = os.path.join(ROOT, "shapes.dat")
-    if not a.recode:
-        sheets, cl, block = build()
-        os.makedirs(os.path.join(ROOT, "sprites"), exist_ok=True)
-        for n, im in sheets:
-            im.save(os.path.join(ROOT, "sprites", f"{n}-art.png"))
-            print(f"sprites/{n}-art.png: {im.width}x{im.height}")
-        cl.save(os.path.join(ROOT, "sprites", "clouds-art.png"))
-        write_block(shapes, block)
-    recode()
+    if a.export:
+        export(*a.export)
+        return
+    if a.recode:
+        recode()
+        return
+    sheets, cl, block = build()
+    os.makedirs(os.path.join(ROOT, "sprites"), exist_ok=True)
+    pal = pinned_palette()
+    for n, im in sheets:
+        save_coded(im, n, pal)
+    save_coded(cl, "clouds", pal)
+    write_block(os.path.join(ROOT, "shapes.dat"), block)
 
 
 if __name__ == "__main__":
