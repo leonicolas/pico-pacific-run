@@ -5,6 +5,7 @@ TIME, 45
 COLOR, skytop, 30, 80, 200
 COLOR, skybot, 150, 220, 250
 SKY, skytop, skybot
+COLOR, far, 40, 150, 200
 COLOR, grass1, 230, 200, 120
 COLOR, grass2, 215, 185, 105
 DECO, 0, palm, -1.8, 12

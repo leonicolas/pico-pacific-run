@@ -4,6 +4,7 @@ LANES, 2
 COLOR, skytop, 30, 80, 200
 COLOR, skybot, 150, 220, 250
 SKY, skytop, skybot
+COLOR, far, 110, 170, 110
 COLOR, grass1, 80, 170, 80
 COLOR, grass2, 70, 150, 70
 DECO, 0, palm, -1.8, 16
