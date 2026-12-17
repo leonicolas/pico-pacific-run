@@ -150,6 +150,72 @@ If the timer reaches 0, the car coasts to a stop and the game shows GAME OVER wi
 - The pyramid map highlights the route taken so far.
 - Music: 3 original tracks, chosen on the radio-style select screen. They use the engine's `audio.inc`.
 
+### 5.6 Aesthetics: sunny 80s postcard
+
+The look is bright, saturated daytime arcade colour. Every screen should read like a holiday postcard: clean shapes, strong contrast and no muddy tones. The style is our own and does not copy any existing game's art.
+
+**Palette rules (16 physical colours, set per stage through `COLOR` in the `.trk` file):**
+- **Sky:** a two-step gradient from deep cobalt at the top to pale cyan at the horizon. Clouds are flat white shapes with one light-grey shadow tone, drawn as a slow parallax `BG` layer.
+- **Ground:** two alternating bands per stage, such as sand yellow/orange, grass green or red rock, stepped clearly so the speed reads well.
+- **Road:**
+  - Mid grey with a lighter alternate band.
+  - Rumble strips are white and red on coastal stages, and white and the stage's accent colour elsewhere.
+  - Lane dashes are white.
+- **Accent:** one bold colour per stage that is used nowhere else on the screen, such as turquoise sea, magenta bougainvillea or orange cliffs.
+- **Budget:** at most about 10 of the 16 colours go to scenery. The rest are kept for the car, traffic, HUD and text, so sprites never shift colour between stages.
+
+**Background layers (`BG`), back to front:**
+1. Sky gradient.
+2. Far horizon silhouette (sea line, mountains, skyline), in a pale tone close to the sky.
+3. Mid layer of hills, cliffs or buildings, in a stronger tone.
+4. Parallax clouds.
+
+**Sprites (`shapes.dat` polygons):**
+- Chunky, readable silhouettes with 2–3 flat tones each: a base, a shadow, and a highlight where it helps. No outlines, no dithering.
+- Roadside set:
+  - fan palms;
+  - rounded boulders;
+  - beach umbrellas;
+  - lighthouse;
+  - windmills;
+  - pines;
+  - billboard frames with our own made-up logos;
+  - arrow signs on corners;
+  - the split sign at forks;
+  - a goal arch with a chequered banner.
+- Objects are spaced so the road stays readable: dense groves for rhythm, with gaps that show off the background.
+
+**Player car:**
+- An original wedge convertible in bright red by default. Other body colours (white, yellow, blue) can be picked on the title screen.
+- Two occupants with simple hair and shirt colours. The passenger's hair moves in the turn views.
+- Puffs of tyre smoke when skidding, and a small shadow ellipse under the car.
+
+**Stage palettes:**
+
+| Stage | Sky | Ground | Accent | Signature objects |
+|---|---|---|---|---|
+| Sunset Shore | cobalt → cyan | sand | turquoise sea | palms, umbrellas |
+| Redwood Pass | cobalt → pale | deep green | rust bark | tall pines, logs |
+| Salt Flats | pale blue → white | off-white | heat-haze pink | marker poles |
+| Harbor Lights | blue → peach | grey quay | buoy orange | cranes, lighthouse |
+| Vineyard Hills | cobalt → cyan | olive rows | wine purple | vines, farmhouses |
+| Mesa Highway | cobalt → sand | red earth | ochre | mesas, cacti |
+| Cliffside | cobalt → cyan | grass | white chalk | cliffs, fences |
+| Fog Bay | grey → white | blue-grey | bridge red | towers, buoys |
+| Lava Fields | blue → orange | black rock | lava orange | vents, boulders |
+| Dune Sea | blue → gold | dune gold | sky teal | dunes, palms |
+| Snowline | blue → white | snow | pine green | pines, chalets |
+| Neon City | navy → magenta | asphalt | neon pink | towers, billboards |
+| Canyon Run | cobalt → peach | red rock | sage | arches, rocks |
+| Storm Coast | slate → grey | dark green | foam white | lighthouse, waves |
+| Aurora Plain | navy → teal | tundra | aurora green | stones, aurora band |
+
+**Screens:**
+- **Title:** the car parked against a sunset sea, drawn with flat bands.
+- **Music select:** a car-radio dial.
+- **Goal:** a short celebration scene unique to each of the five goals.
+- **HUD and text:** a bold blocky font, white with a dark drop shadow. The timer turns yellow below 10 s and flashes red below 5 s.
+
 ## 6. Testing
 
 - `engine/tools/check.py pacific.bas` must pass after every change.
