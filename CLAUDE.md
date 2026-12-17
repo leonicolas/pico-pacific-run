@@ -21,14 +21,20 @@ Everything is original: the name, the car, the stages, the art and the music. Do
 - Engine changes are committed in the submodule first. Then the game bumps the submodule.
 - Every engine change must leave Hyperlane working. A track without `FORK`/`GOAL` behaves exactly as before. Run `check.py`/`preview.py` against Hyperlane before you bump it.
 
+## Game code
+
+- `pacific.bas` includes the engine, then `game.inc` (title over the start line, the run loop, the checkpoint timer, LOW/HIGH gears, score, distance, TIME UP / GOAL results) and `hud.inc` (layer L HUD, redrawn only on change, and the route pyramid map).
+- The game sets `trafficOn% = 1`, so each stage's `CARS, n` cars are traffic. The engine's countdown (`RS_COUNT%`) starts every run; the clock only runs in `RS_RACE%`.
+- Gears are game-side: `Drive` sets `accelRate!` per gear each frame and cuts the throttle above `LO_TOP!` in LOW.
+
 ## Art
 
-- Vehicles and scenery are PNG sprites, not polygons. `tools/make_art.py` draws the original placeholder art: the 5 x 3 player car frames (steering left to right, uphill / level / downhill), the palm, the fork sign and the cloud strip. It writes:
+- Vehicles and scenery are PNG sprites, not polygons. `tools/make_art.py` draws the original placeholder art: the 5 x 3 player car frames (steering left to right, uphill / level / downhill), the four traffic vehicles (`TRAFFIC, sedan, van, truck, hatch`), the palm, the fork sign and the cloud strip. It writes:
   - `sprites/art.png` and `sprites/clouds-art.png`: the true-colour art, to view or edit;
   - `sprites/sheet.png` and `sprites/clouds.png`: the device-coded copies that `LOAD PNG` reads (`engine/tools/pngcode.py`);
   - the generated block of `shapes.dat`: the pinned colours, `SHEET`, `PLAYER`, `VEHICLES` and one `SPRITE` line per cell.
 - All art uses the 7 pinned colours listed in `make_art.py`. Each one owns a palette index in every stage; the stage's own colours share the other 8. After hand-editing `sprites/art.png`, run `python3 tools/make_art.py --recode`. Running it without `--recode` redraws the art from scratch.
-- The sheet plus the BG layers must fit in 236 atlas rows: the sheet is 164 rows and the clouds are 32.
+- The sheet plus the BG layers must fit in 236 atlas rows: the sheet is 197 rows and the clouds are 32.
 - Each stage shows the clouds with `BG, PNG, 12, 32, 0.15, sprites/clouds.png`.
 
 ## MMBasic guidelines
