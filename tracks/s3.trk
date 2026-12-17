@@ -6,7 +6,7 @@ COLOR, skybot, 150, 220, 250
 SKY, skytop, skybot
 COLOR, grass1, 80, 170, 80
 COLOR, grass2, 70, 150, 70
-DECO, 0, palm, -1.6, 8
+DECO, 0, palm, -1.8, 16
 STRAIGHT, 60
 SEG, 20, 40, 20, 2, 1
 STRAIGHT, 40
