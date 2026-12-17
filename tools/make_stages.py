@@ -1,0 +1,148 @@
+#!/usr/bin/env python3
+"""Write Pacific Run's 15 stages (tracks/stageNN.trk) and tracks/route.dat.
+
+Each stage is an original theme from the design spec (section 5.3/5.6): its
+own sky, ground, road edge accent, horizon layers and roadside scenery (one
+scenery sheet from tools/make_art.py). The road itself is laid out from a
+seeded random sequence of curves and hills, so the files are the same every
+run; tune a stage by changing its row in STAGES (or edit the .trk by hand and
+stop regenerating it).
+
+usage: python3 tools/make_stages.py
+"""
+import os
+import random
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROWS = 5
+LENGTH = 1500                  # segments of road per stage before the fork / goal
+FORK_LEN = 40
+WHITE = (250, 250, 250)        # the pinned white: lane and rumble share its index
+STONE = (150, 150, 160)        # the pinned grey: the lighter road band
+RED = (190, 45, 35)            # the pinned car red
+
+# name, sky top, sky horizon, far ground, ground 1, ground 2, rumble accent,
+# BG layers [(kind, top, height, parallax, seed, body, rim)], scenery
+# [(shape, x, every)], curviness (max |curve|), hilliness (max |hill|), goal
+STAGES = [
+    ("Sunset Shore", (30, 80, 200), (150, 220, 250), (40, 170, 190), (230, 200, 120), (218, 186, 104), RED,
+     [("HILLS", 92, 28, 0.25, 11, (150, 190, 210), (185, 215, 228))],
+     [("palm", -1.7, 9), ("palm", 1.8, 11), ("umbrella", 2.6, 23), ("lighthouse", -3.2, 151)], 3, 3, None),
+    ("Redwood Pass", (30, 80, 200), (170, 210, 240), (40, 90, 60), (30, 110, 50), (24, 96, 42), (170, 80, 40),
+     [("MOUNTAINS", 80, 40, 0.2, 21, (90, 120, 140), (130, 160, 180)), ("HILLS", 100, 20, 0.45, 22, (30, 80, 45), (40, 100, 55))],
+     [("pine", -1.6, 5), ("pine", 1.7, 6), ("logs", 2.4, 41)], 5, 6, None),
+    ("Salt Flats", (110, 160, 230), (240, 245, 250), (235, 230, 225), (240, 238, 232), (228, 226, 220), (230, 120, 150),
+     [("MOUNTAINS", 96, 24, 0.15, 31, (190, 190, 210), (215, 215, 230))],
+     [("pole", -1.5, 12), ("pole", 1.5, 12), ("stone", 3.0, 67)], 2, 1, None),
+    ("Harbor Lights", (40, 90, 200), (250, 200, 160), (40, 110, 170), (150, 150, 155), (138, 138, 144), (250, 140, 30),
+     [("CITY", 88, 32, 0.3, 41, (90, 100, 130), (240, 220, 140))],
+     [("crane", -2.6, 37), ("buoy", 1.9, 13), ("billboard", 2.8, 61)], 4, 2, None),
+    ("Vineyard Hills", (30, 80, 200), (150, 220, 250), (120, 140, 60), (130, 140, 60), (118, 128, 52), (110, 40, 90),
+     [("HILLS", 84, 36, 0.3, 51, (100, 130, 70), (130, 150, 80))],
+     [("vines", -1.8, 4), ("vines", 1.8, 4), ("farmhouse", -3.0, 97)], 4, 5, None),
+    ("Mesa Highway", (30, 80, 200), (230, 200, 150), (190, 110, 70), (180, 90, 50), (166, 80, 44), (210, 150, 40),
+     [("MOUNTAINS", 84, 36, 0.2, 61, (170, 90, 60), (200, 140, 90))],
+     [("cactus", -1.7, 11), ("cactus", 2.1, 17), ("butte", 3.2, 83)], 3, 3, None),
+    ("Cliffside", (30, 80, 200), (150, 220, 250), (40, 150, 190), (70, 160, 70), (60, 146, 62), RED,
+     [("MOUNTAINS", 86, 34, 0.25, 71, (235, 235, 225), (200, 200, 190))],
+     [("fence", 1.6, 3), ("farmhouse", -2.8, 113)], 6, 4, None),
+    ("Fog Bay", (140, 150, 160), (230, 232, 235), (130, 150, 170), (110, 125, 140), (100, 115, 130), (200, 60, 50),
+     [("CITY", 92, 28, 0.2, 81, (150, 160, 175), (200, 60, 50))],
+     [("tower", -2.6, 29), ("buoy", 1.8, 9), ("buoy", -1.8, 15)], 3, 2, None),
+    ("Lava Fields", (40, 80, 180), (250, 150, 60), (40, 35, 40), (45, 40, 45), (58, 52, 56), (250, 110, 20),
+     [("MOUNTAINS", 80, 40, 0.2, 91, (70, 50, 50), (240, 110, 30))],
+     [("lavarock", -1.8, 7), ("lavarock", 2.0, 9), ("vent", 3.0, 31)], 4, 4, None),
+    ("Dune Sea", (40, 90, 200), (240, 210, 120), (220, 180, 90), (225, 185, 95), (212, 172, 86), (40, 170, 170),
+     [("HILLS", 88, 32, 0.25, 101, (210, 160, 80), (235, 195, 110))],
+     [("palm", -2.2, 29), ("palm", 2.4, 37)], 3, 6, None),
+    ("Snowline", (40, 100, 220), (240, 245, 255), (225, 235, 245), (240, 245, 250), (225, 232, 240), (30, 110, 60),
+     [("MOUNTAINS", 78, 42, 0.2, 111, (150, 170, 200), WHITE)],
+     [("snowpine", -1.6, 6), ("snowpine", 1.7, 7), ("chalet", 3.0, 89)], 5, 6, "Snowline Lodge"),
+    ("Neon City", (20, 20, 70), (200, 60, 160), (40, 40, 60), (60, 60, 70), (52, 52, 62), (250, 60, 180),
+     [("CITY", 76, 44, 0.3, 121, (30, 30, 60), (250, 80, 200))],
+     [("tower", -2.0, 7), ("tower", 2.1, 9), ("billboard", -3.0, 23)], 4, 1, "Neon Plaza"),
+    ("Canyon Run", (30, 80, 200), (250, 200, 160), (170, 80, 50), (170, 80, 50), (156, 72, 44), (140, 170, 120),
+     [("MOUNTAINS", 80, 40, 0.2, 131, (150, 70, 45), (200, 120, 80))],
+     [("boulder", -1.7, 8), ("boulder", 1.9, 11), ("rockarch", 3.0, 71)], 6, 4, "Canyon Gate"),
+    ("Storm Coast", (80, 90, 110), (170, 175, 180), (60, 90, 100), (40, 90, 55), (34, 80, 48), WHITE,
+     [("HILLS", 90, 30, 0.25, 141, (70, 90, 90), (220, 230, 230))],
+     [("lighthouse", -3.0, 97), ("palm", 2.2, 23), ("palm", -2.0, 31)], 5, 3, "Storm Point"),
+    ("Aurora Plain", (20, 30, 80), (60, 170, 160), (90, 110, 90), (110, 120, 90), (100, 110, 82), (80, 220, 140),
+     [("HILLS", 86, 34, 0.2, 151, (50, 80, 90), (80, 220, 140))],
+     [("stone", -2.0, 19), ("stone", 2.3, 23), ("pole", 1.5, 15)], 2, 2, "Aurora Camp"),
+]
+# time added at each row's checkpoints (rows 1-4); the run starts with 75 s
+TIME = {1: 45, 2: 42, 3: 40, 4: 38}
+CARS = {1: 4, 2: 5, 3: 5, 4: 6, 5: 6}
+
+
+def row_of(n):
+    r = 1
+    while r * (r + 1) // 2 < n:
+        r += 1
+    return r
+
+
+def col(name, c):
+    return f"COLOR, {name}, {c[0]}, {c[1]}, {c[2]}"
+
+
+def road(rng, curvy, hilly):
+    """SEG lines worth about LENGTH segments: sweeping curves and hills with
+    a straight now and then."""
+    out, n = [], 0
+    while n < LENGTH:
+        if rng.random() < 0.15:
+            k = rng.randrange(30, 70)
+            out.append(f"STRAIGHT, {k}")
+        else:
+            e, h, l = rng.randrange(15, 40), rng.randrange(20, 90), rng.randrange(15, 40)
+            k = e + h + l
+            cv = rng.choice([-1, 1]) * rng.randint(1, curvy) if rng.random() < 0.8 else 0
+            hl = rng.randint(-hilly, hilly) * 2 if hilly else 0
+            out.append(f"SEG, {e}, {h}, {l}, {cv}, {hl}")
+        n += k
+    return out
+
+
+def stage(n):
+    (name, top, hor, far, g1, g2, acc, bgs, deco, curvy, hilly, goal) = STAGES[n - 1]
+    r = row_of(n)
+    rng = random.Random(1000 + n)
+    L = [f"' Pacific Run stage {n} (row {r}) - generated by tools/make_stages.py",
+         f"NAME, {name}", f"CARS, {CARS[r]}", "LANES, 3"]
+    if goal is None:
+        L.append(f"TIME, {TIME[r]}")
+    L += [col("skytop", top), col("skybot", hor), "SKY, skytop, skybot",
+          "BG, PNG, 12, 24, 0.15, sprites/clouds.png"]
+    for k, (kind, t, h, par, seed, a, b) in enumerate(bgs):
+        L += [col(f"bg{k}a", a), col(f"bg{k}b", b), f"BG, {kind}, {t}, {h}, {par}, {seed}, bg{k}a, bg{k}b"]
+    L += [col("far", far), col("grass1", g1), col("grass2", g2),
+          col("road1", (128, 128, 136)), col("road2", STONE),
+          col("rumble1", WHITE), col("rumble2", acc), col("lane", WHITE)]
+    for k, (shape, x, every) in enumerate(deco):
+        L.append(f"DECO, {k}, {shape}, {x}, {every}")
+    L.append("STRAIGHT, 60")
+    L += road(rng, curvy, hilly)
+    if goal is None:
+        L += ["STRAIGHT, 30", "OBJ, forksign, -1.6", "OBJ, forksign, 1.6", "STRAIGHT, 10", f"FORK, {FORK_LEN}"]
+    else:
+        L += ["STRAIGHT, 40", "OBJ, goalarch, 0", "STRAIGHT, 6", f"GOAL, {goal}"]
+    return "\n".join(L) + "\n"
+
+
+def main():
+    tracks = os.path.join(ROOT, "tracks")
+    route = ["' Pacific Run route - generated by tools/make_stages.py", f"ROWS, {ROWS}"]
+    for n in range(1, len(STAGES) + 1):
+        f = f"stage{n:02d}.trk"
+        with open(os.path.join(tracks, f), "w") as fh:
+            fh.write(stage(n))
+        route.append(f"STAGE, {n}, tracks/{f}")
+    with open(os.path.join(tracks, "route.dat"), "w") as fh:
+        fh.write("\n".join(route) + "\n")
+    print(f"{len(STAGES)} stages -> tracks/")
+
+
+if __name__ == "__main__":
+    main()

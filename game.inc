@@ -19,6 +19,7 @@ SUB Main
   EngineInit "shapes.dat"
   LoadRoute "tracks/route.dat"
   trafficOn% = 1
+  spdKmh! = 0.024                ' top speed shows as 288 km/h
   DO
     IF RunGame%() = 0 THEN EXIT DO
   LOOP

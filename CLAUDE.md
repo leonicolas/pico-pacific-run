@@ -29,13 +29,18 @@ Everything is original: the name, the car, the stages, the art and the music. Do
 
 ## Art
 
-- Vehicles and scenery are PNG sprites, not polygons. `tools/make_art.py` draws the original placeholder art: the 5 x 3 player car frames (steering left to right, uphill / level / downhill), the four traffic vehicles (`TRAFFIC, sedan, van, truck, hatch`), the palm, the fork sign and the cloud strip. It writes:
-  - `sprites/art.png` and `sprites/clouds-art.png`: the true-colour art, to view or edit;
-  - `sprites/sheet.png` and `sprites/clouds.png`: the device-coded copies that `LOAD PNG` reads (`engine/tools/pngcode.py`);
-  - the generated block of `shapes.dat`: the pinned colours, `SHEET`, `PLAYER`, `VEHICLES` and one `SPRITE` line per cell.
-- All art uses the 7 pinned colours listed in `make_art.py`. Each one owns a palette index in every stage; the stage's own colours share the other 8. After hand-editing `sprites/art.png`, run `python3 tools/make_art.py --recode`. Running it without `--recode` redraws the art from scratch.
-- The sheet plus the BG layers must fit in 236 atlas rows: the sheet is 197 rows and the clouds are 32.
-- Each stage shows the clouds with `BG, PNG, 12, 32, 0.15, sprites/clouds.png`.
+- Vehicles and scenery are PNG sprites, not polygons. `tools/make_art.py` draws the original placeholder art (scenery drawings in `tools/scenery.py`) as several sprite sheets:
+  - `vehicles`: the 5 x 3 player car frames (steering left to right, uphill / level / downhill) at half their on-screen size (the engine doubles them), the four traffic vehicles (`TRAFFIC, sedan, van, truck, hatch`), the fork sign and the goal arch;
+  - one sheet per scenery theme: `coast`, `forest`, `plain`, `harbour`, `farm`, `desert`, `lava`.
+- It writes `sprites/<sheet>-art.png` and `sprites/clouds-art.png` (true colour, to view or edit), the device-coded `sprites/<sheet>.png` and `sprites/clouds.png` that `LOAD PNG` reads (`engine/tools/pngcode.py`), and the generated block of `shapes.dat` (pinned colours, `PLAYER`, `VEHICLES`, `TRAFFIC`, one `SHEET` per sheet followed by its `SPRITE` lines).
+- All art uses the 8 pinned colours listed in `make_art.py`. Each one owns a palette index in every stage; the stage's own colours share the other 7. After hand-editing a `*-art.png`, run `python3 tools/make_art.py --recode`. Running it without `--recode` redraws the art from scratch.
+- A stage loads only the sheets it uses (engine `PlaceSheets`): the vehicles sheet plus its theme's sheet. Those, the 24-row clouds and the stage's BG layers must fit in 236 atlas rows; `check.py` reports a stage that does not fit. Do not mix two themes' scenery in one stage unless the rows allow it.
+
+## Stages
+
+- `tools/make_stages.py` writes the 15 stages (`tracks/stage01.trk` .. `stage15.trk`) and `tracks/route.dat` from its `STAGES` table: name, sky, ground, rumble accent, BG layers, scenery `DECO`s, curviness, hilliness, and the goal name for row 5. Roads are seeded random curves and hills (deterministic), about 1,500 segments plus the fork or goal.
+- Road colours reuse pinned colours on purpose (white lane and rumble, grey `road2`) so they cost no palette index.
+- Rows 1-4 end with fork signs and `FORK, 40`; row 5 ends with the goal arch and `GOAL`. `TIME` per row and `CARS` per row are in the script.
 
 ## MMBasic guidelines
 
