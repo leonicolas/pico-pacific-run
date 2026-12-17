@@ -1,0 +1,41 @@
+# CLAUDE.md
+
+This file guides Claude Code (claude.ai/code) when it works on code in this repository.
+
+## Project
+
+Pacific Run is an original 80s-style arcade cruiser written in MMBasic for the Pico Computer 3 (`MODE 2`, 320x240, 16 colours). It has:
+
+- a branching route of 15 stages arranged as a pyramid;
+- a checkpoint timer;
+- civilian traffic;
+- a convertible of our own design.
+
+It runs on the shared `pico-race-engine`, which is the `engine/` git submodule and is also used by Hyperlane. The design is in `docs/superpowers/specs/2026-12-17-pacific-run-design.md`.
+
+Everything is original: the name, the car, the stages, the art and the music. Do not reproduce any existing game's map, stage layouts, vehicle, sprites or music, and do not use real car brands or model outlines.
+
+## Engine changes
+
+- Branching support lives in the engine: route file, `FORK`/`GOAL`/`TIME`, `sSplit!`, the median pass in `RoadRows`, `LoadStage`, and traffic mode.
+- Engine changes are committed in the submodule first. Then the game bumps the submodule.
+- Every engine change must leave Hyperlane working. A track without `FORK`/`GOAL` behaves exactly as before. Run `check.py`/`preview.py` against Hyperlane before you bump it.
+
+## MMBasic guidelines
+
+Game code follows the engine's rules. See "MMBasic conventions", "Prefer firmware built-ins to BASIC loops" and "Firmware strictness" in `engine/CLAUDE.md`. In short:
+
+- **Built-ins first.** Firmware commands run far faster than interpreted BASIC. Before you write a loop, check the manual for a built-in that does the job:
+  - `INC` instead of `a = a + n`;
+  - `MIN`/`MAX`, `SORT` and `TRIM$`/`LEFT$`;
+  - whole-array `MATH` (`SET`, `ADD`, `SCALE`, `C_ADD`/`C_SUB`/`C_MUL`/`C_DIV`, `CLAMP`) for per-segment and per-row work;
+  - `MEMORY COPY`/`SET INTEGER|FLOAT` for slices and fills (`PEEK(VARADDR a())`, 8 bytes per element).
+- **Locals and names.** Variables in SUBs/FUNCTIONs are LOCAL. No name may reuse an engine or built-in name, because MMBasic ignores case and the type suffix. Nothing is declared twice.
+- **CONST types.** A `CONST` takes its type from its value, so float constants need a float value (`200.0`).
+- **Strings.** Cut strings to their `LENGTH` with `LEFT$` before you assign them.
+- **SORT.** Guard `SORT` against a count of 0.
+- **Checks.** Run `check.py` after every change, because it enforces most of these rules. Anything it cannot see must be confirmed on the device. Error line numbers from `CMM2 RUN` count from the start of the expanded `#INCLUDE` file.
+
+## Commits
+
+Never add `Co-Authored-By` or any other Claude attribution to commit messages or PRs.
