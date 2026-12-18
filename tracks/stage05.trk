@@ -6,7 +6,7 @@ TIME, 40
 COLOR, skytop, 30, 80, 200
 COLOR, skybot, 150, 220, 250
 SKY, skytop, skybot
-BG, PNG, 12, 24, 0.15, sprites/clouds.png
+BG, PNG, 12, 29, 0.15, sprites/clouds.png
 COLOR, bg0c0, 100, 130, 70
 BG, PNG, 84, 36, 0.3, sprites/bg/stage05-0.png
 COLOR, far, 120, 140, 60

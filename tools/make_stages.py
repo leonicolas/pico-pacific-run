@@ -130,6 +130,11 @@ def road(rng, curvy, hilly):
     return out
 
 
+def cloud_h():
+    """Rows of sprites/clouds.png: the clouds layer is as tall as its art."""
+    return Image.open(os.path.join(ROOT, "sprites", "clouds.png")).height
+
+
 def stage(n, bg_png=None, thin=1.0):
     """The stage file's text. bg_png: per BG layer (top, height, [colours]) of
     its PNG; None writes the table's procedural layers instead."""
@@ -141,7 +146,7 @@ def stage(n, bg_png=None, thin=1.0):
     if goal is None:
         L.append(f"TIME, {TIME[r]}")
     L += [col("skytop", top), col("skybot", hor), "SKY, skytop, skybot",
-          "BG, PNG, 12, 24, 0.15, sprites/clouds.png"]
+          f"BG, PNG, 12, {cloud_h()}, 0.15, sprites/clouds.png"]
     for k, (kind, t, h, par, seed, a, b) in enumerate(bgs):
         if bg_png is None:
             L += [col(f"bg{k}a", a), col(f"bg{k}b", b), f"BG, {kind}, {t}, {h}, {par}, {seed}, bg{k}a, bg{k}b"]
