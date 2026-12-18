@@ -193,13 +193,32 @@ def default_art(n, path):
     return out
 
 
+CODE_TAG = "' BGCODE"
+
+
+def recorded_codes(path, k):
+    """{code: (r, g, b)} the stage file records for layer k's coded PNG.
+    The record, not the palette, is the truth: the palette's numbering moves
+    when the pinned colours change."""
+    if not os.path.exists(path):
+        return {}
+    for line in open(path):
+        f = [x.strip() for x in line.split(",")]
+        if f[0] == CODE_TAG and int(f[1]) == k:
+            return {int(c): tuple(int(v) for v in rgb.split(":")) for c, rgb in (x.split("=") for x in f[2:])}
+    return {}
+
+
 def decode_bg(path, k, im):
     """A coded backdrop back to normal colour, from the stage file it was
     coded for (its bgKcI colours and their palette indices)."""
-    pal, shapes = load_shapes()
+    colours = recorded_codes(path, k)
+    if colours:
+        return pngcode.decode(im, colours)
+    pal, shapes = load_shapes()      # older files: work the codes out again
     tr = H.Track(path, pal, shapes, game_dir=ROOT)
     asg = tr.phys_palette(shapes)[0]
-    colours, i = {}, 0
+    i = 0
     while tr.pal.find(f"bg{k}c{i}") >= 0:
         l = tr.pal.find(f"bg{k}c{i}")
         colours.setdefault(asg[l], H.rgb_tuple(tr.pal.rgb[l]))
@@ -279,11 +298,18 @@ def write_stage(n, tracks):
     if thin > 1:
         print(f"stage {n}: scenery thinned x{thin:.2f} (peak now {peak} objects in view)")
     asg = tr.phys_palette(shapes)[0]
+    record = []
     for k, (art, (_, _, cols)) in enumerate(zip(arts, bg)):
         codes = {c: asg[tr.pal.find(f"bg{k}c{i}")] for i, c in enumerate(cols)}
         if 0 in codes.values():
             raise SystemExit(f"stage {n} layer {k}: a colour landed on index 0 (see-through)")
         pngcode.encode_codes(art, codes).save(os.path.join(ROOT, bg_file(n, k)))
+        used = {}
+        for c, code in codes.items():
+            used.setdefault(code, c)
+        record.append(f"{CODE_TAG}, {k}, " + ", ".join(f"{code}={r}:{g}:{b}" for code, (r, g, b) in sorted(used.items())))
+    with open(path, "a") as fh:      # how the PNGs were coded, to decode them later
+        fh.write("\n".join(record) + "\n")
     return os.path.basename(path)
 
 

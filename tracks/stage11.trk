@@ -40,3 +40,4 @@ STRAIGHT, 40
 OBJ, goalarch, 0
 STRAIGHT, 6
 GOAL, Snowline Lodge
+' BGCODE, 0, 5=150:170:200, 13=250:250:250

@@ -39,3 +39,4 @@ STRAIGHT, 40
 OBJ, goalarch, 0
 STRAIGHT, 6
 GOAL, Storm Point
+' BGCODE, 0, 3=70:90:90, 13=220:230:230

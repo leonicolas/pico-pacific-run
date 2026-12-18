@@ -56,8 +56,8 @@ END = "' <<< sprites"
 
 # the pinned colours: every pixel of the art is one of these
 COLOURS = {
-    "carbody": (245, 120, 30),       # body (sunset orange)
-    "carshade": (190, 45, 35),       # body sides, tail-light bar
+    "carbody": (170, 10, 24),        # body (red)
+    "carshade": (100, 4, 8),         # body shadows, tail-light bar, kerbs
     "cardark": (34, 30, 38),         # tyres, cockpit, diffuser, roll hoop
     "carglass": (150, 210, 235),     # windscreen, cloud shading
     "white": (250, 250, 250),        # clouds, sign arrows
@@ -67,19 +67,15 @@ COLOURS = {
 }
 
 
+# Each colour's palette index. Fixed, so a colour can be changed without
+# breaking the coded sheets, which store these indices; a new colour takes a
+# free index (not 0). On VGA (fixed palette) index k shows RGB121 colour k.
+PIN_SLOTS = {"carbody": 10, "carshade": 8, "cardark": 2, "carglass": 15,
+             "white": 13, "leaf": 4, "wood": 12, "stone": 11}
+
+
 def pin_slots():
-    """Each colour's slot: its nearest fixed RGB121 colour (so VGA shows a
-    fair match too), never 0 and never shared."""
-    pal = H.Palette()
-    pal.fixed = True
-    cen = [((((k >> 3) & 1) * 255) << 16) | ((((k >> 1) & 3) * 85) << 8) | ((k & 1) * 255) for k in range(16)]
-    slots, taken = {}, {0}
-    for n, (r, g, b) in COLOURS.items():
-        c = (r << 16) | (g << 8) | b
-        k = min((k for k in range(16) if k not in taken), key=lambda k: pal.dist(c, cen[k]))
-        slots[n] = k
-        taken.add(k)
-    return slots
+    return {n: PIN_SLOTS[n] for n in COLOURS}
 
 
 # ---------------------------------------------------------------- the car
