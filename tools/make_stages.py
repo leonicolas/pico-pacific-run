@@ -147,7 +147,7 @@ def stage(n, bg_png=None, thin=1.0):
          f"NAME, {name}", f"CARS, {CARS[r]}", "LANES, 3"]
     if goal is None:
         L.append(f"TIME, {TIME[r]}")
-    L += [col("skytop", top), col("skybot", hor), "SKY, skytop, skybot",
+    L += [col("skytop", top), col("skybot", hor), "SKY, skytop, skybot, DITHER",
           f"BG, PNG, 12, {cloud_h()}, 0.15, sprites/clouds.png"]
     for k, (kind, t, h, par, seed, a, b) in enumerate(bgs):
         if bg_png is None:

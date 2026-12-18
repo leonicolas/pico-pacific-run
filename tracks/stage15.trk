@@ -4,7 +4,7 @@ CARS, 6
 LANES, 3
 COLOR, skytop, 20, 30, 80
 COLOR, skybot, 60, 170, 160
-SKY, skytop, skybot
+SKY, skytop, skybot, DITHER
 BG, PNG, 12, 29, 0.15, sprites/clouds.png
 COLOR, bg0c0, 34, 30, 38
 COLOR, bg0c1, 40, 140, 60

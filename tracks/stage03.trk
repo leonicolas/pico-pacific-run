@@ -5,7 +5,7 @@ LANES, 3
 TIME, 42
 COLOR, skytop, 110, 160, 230
 COLOR, skybot, 240, 245, 250
-SKY, skytop, skybot
+SKY, skytop, skybot, DITHER
 BG, PNG, 12, 29, 0.15, sprites/clouds.png
 COLOR, bg0c0, 190, 190, 210
 COLOR, bg0c1, 215, 215, 230

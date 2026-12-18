@@ -33,7 +33,7 @@ P = make_art.COLOURS                          # pinned colours: free to use
 
 # per stage: kind and art direction; colours are (r, g, b)
 STAGES = {
-    1: ("hills", dict(back=(150, 190, 210), front=P["stone"], shade=P["stone"], seed=11, amp=(7, 5))),
+    1: ("hills", dict(back=(150, 190, 210), front=P["stone"], shade=(150, 190, 210), seed=11, amp=(7, 5))),
     2: ("mountains", dict(lit=(130, 160, 180), shade=(90, 120, 140), snow=P["white"], forest=P["darkleaf"],
                           seed=21, peaks=5, rough=0.5, snowline=0.35)),
     3: ("mountains", dict(lit=(215, 215, 230), shade=(190, 190, 210), snow=P["white"], seed=31, peaks=4,
