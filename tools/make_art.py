@@ -357,8 +357,23 @@ def pinned_palette():
     return pal
 
 
+def snap_reds(im):
+    """Clearly red pixels (highlights and shadows included) to the nearer of
+    carbody / carshade: plain nearest-colour would turn light reds brown."""
+    im = im.convert("RGBA")
+    reds = [COLOURS["carbody"], COLOURS["carshade"]]
+    px = im.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, a = px[x, y]
+            if a >= 20 and r > g + 60 and r > b + 60:
+                c = min(reds, key=lambda c: (c[0] - r) ** 2 + (c[1] - g) ** 2 + (c[2] - b) ** 2)
+                px[x, y] = c + (a,)
+    return im
+
+
 def save_coded(im, name, pal):
-    out, worst = pngcode.encode(im, pal)
+    out, worst = pngcode.encode(snap_reds(im), pal)
     out.save(os.path.join(ROOT, "sprites", f"{name}.png"))
     print(f"sprites/{name}.png: {out.width}x{out.height}, worst colour error {worst}")
 
