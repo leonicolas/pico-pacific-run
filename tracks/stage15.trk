@@ -6,8 +6,9 @@ COLOR, skytop, 20, 30, 80
 COLOR, skybot, 60, 170, 160
 SKY, skytop, skybot
 BG, PNG, 12, 29, 0.15, sprites/clouds.png
-COLOR, bg0c0, 50, 80, 90
-COLOR, bg0c1, 80, 220, 140
+COLOR, bg0c0, 34, 30, 38
+COLOR, bg0c1, 40, 140, 60
+COLOR, bg0c2, 50, 80, 90
 BG, PNG, 86, 34, 0.2, sprites/bg/stage15-0.png
 COLOR, far, 90, 110, 90
 COLOR, grass1, 110, 120, 90
@@ -41,4 +42,4 @@ STRAIGHT, 40
 OBJ, goalarch, 0
 STRAIGHT, 6
 GOAL, Aurora Camp
-' BGCODE, 0, 3=80:220:140, 7=50:80:90
+' BGCODE, 0, 2=34:30:38, 4=40:140:60, 7=50:80:90

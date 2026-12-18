@@ -7,7 +7,8 @@ COLOR, skytop, 30, 80, 200
 COLOR, skybot, 150, 220, 250
 SKY, skytop, skybot
 BG, PNG, 12, 29, 0.15, sprites/clouds.png
-COLOR, bg0c0, 150, 190, 210
+COLOR, bg0c0, 150, 150, 160
+COLOR, bg0c1, 150, 190, 210
 BG, PNG, 92, 28, 0.25, sprites/bg/stage01-0.png
 COLOR, far, 40, 170, 190
 COLOR, grass1, 230, 200, 120
@@ -42,4 +43,4 @@ OBJ, forksign, -1.6
 OBJ, forksign, 1.6
 STRAIGHT, 10
 FORK, 40
-' BGCODE, 0, 15=150:190:210
+' BGCODE, 0, 11=150:150:160, 15=150:190:210

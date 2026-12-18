@@ -6,8 +6,9 @@ COLOR, skytop, 80, 90, 110
 COLOR, skybot, 170, 175, 180
 SKY, skytop, skybot
 BG, PNG, 12, 29, 0.15, sprites/clouds.png
-COLOR, bg0c0, 70, 90, 90
-COLOR, bg0c1, 220, 230, 230
+COLOR, bg0c0, 34, 30, 38
+COLOR, bg0c1, 70, 90, 90
+COLOR, bg0c2, 220, 230, 230
 BG, PNG, 90, 30, 0.25, sprites/bg/stage14-0.png
 COLOR, far, 60, 90, 100
 COLOR, grass1, 40, 90, 55
@@ -39,4 +40,4 @@ STRAIGHT, 40
 OBJ, goalarch, 0
 STRAIGHT, 6
 GOAL, Storm Point
-' BGCODE, 0, 3=70:90:90, 13=220:230:230
+' BGCODE, 0, 2=34:30:38, 3=70:90:90, 13=220:230:230
