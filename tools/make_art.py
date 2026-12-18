@@ -63,6 +63,7 @@ COLOURS = {
     "carglass": (150, 210, 235),     # windscreen, cloud shading
     "white": (250, 250, 250),        # clouds, sign arrows
     "leaf": (40, 140, 60),           # palm fronds, sign board, driver's cap
+    "darkleaf": (24, 92, 48),        # foliage shadows
     "wood": (140, 90, 50),           # palm trunk, sign post, passenger's hair
     "stone": (150, 150, 160),        # rocks, towers, lattices (and a road grey)
 }
@@ -72,7 +73,8 @@ COLOURS = {
 # breaking the coded sheets, which store these indices; a new colour takes a
 # free index (not 0). On VGA (fixed palette) index k shows RGB121 colour k.
 PIN_SLOTS = {"carbody": 10, "carshade": 8, "cardark": 2, "carglass": 15,
-             "white": 13, "leaf": 4, "wood": 12, "stone": 11}
+             "white": 13, "leaf": 4, "wood": 12, "stone": 11,
+             "darkleaf": 6}
 
 
 def pin_slots():
@@ -211,32 +213,6 @@ def draw_polys(polys, px):
 
 
 # ---------------------------------------------------------------- scenery
-def palm():
-    """A leaning palm: a curved trunk with rings and six drooping fronds."""
-    w, h = 44, 72
-    img = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    d = ImageDraw.Draw(img)
-    top = (26, 14)
-    for i in range(58):
-        t = i / 57
-        x = w / 2 - 2 + 6 * t * t
-        y = h - 1 - t * (h - 1 - top[1])
-        r = 3 - t * 1.2
-        d.ellipse([x - r, y - 1, x + r, y + 1], fill=COLOURS["wood"] + (255,))
-        if i % 6 == 3:
-            d.line([x - r, y, x + r, y], fill=COLOURS["cardark"] + (255,))
-    for ang, ln in ((-170, 20), (-140, 17), (-100, 12), (-60, 15), (-20, 20), (10, 18)):
-        pts = []
-        for s in range(9):
-            t = s / 8
-            a = math.radians(ang) + 0.9 * t * t * (1 if -90 < ang else -1)
-            pts.append((top[0] + math.cos(a) * ln * t, top[1] + math.sin(a) * ln * t + 10 * t * t))
-        for (x0, y0), (x1, y1) in zip(pts, pts[1:]):
-            d.line([x0, y0, x1, y1], fill=COLOURS["leaf"] + (255,), width=3)
-    d.ellipse([top[0] - 3, top[1] - 2, top[0] + 3, top[1] + 3], fill=COLOURS["wood"] + (255,))
-    return img
-
-
 def clouds(seed=7, w=320, h=32):
     """A strip of flat-bottomed puffy clouds that tiles left to right."""
     rng = H.Rng(seed)
@@ -282,7 +258,7 @@ def rgba(c):
 # the sheets, in shapes.dat order: the vehicles and the signs every stage
 # needs, then one sheet per scenery theme (a stage loads its theme's only)
 THEMES = [
-    ("coast", [("palm", None), ("umbrella", SC.umbrella), ("lighthouse", SC.lighthouse)]),
+    ("coast", [("palm", SC.palm), ("umbrella", SC.umbrella), ("lighthouse", SC.lighthouse)]),
     ("forest", [("pine", SC.pine), ("snowpine", lambda C: SC.pine(C, snow=True)), ("logs", SC.logs), ("chalet", SC.chalet)]),
     ("plain", [("pole", SC.pole), ("stone", SC.stone), ("windmill", SC.windmill)]),
     ("harbour", [("crane", SC.crane), ("buoy", SC.buoy), ("tower", SC.tower), ("billboard", SC.billboard)]),
@@ -313,11 +289,7 @@ def build():
     for theme, items in THEMES:
         cells = []
         for n, fn in items:
-            if fn is None:                       # the palm: drawn at 64 px per unit
-                im = palm()
-                im, px = im.resize((im.width * 36 // 64, im.height * 36 // 64), Image.NEAREST), 36
-            else:
-                im, px = fn(C)
+            im, px = fn(C)
             cells.append((n, im, px, im.width // 2, "SOLID", round(0.3 * im.width / px, 2)))
         sheets.append((theme, cells))
     out, lines = [], [BEGIN]
@@ -389,6 +361,35 @@ def recode():
         save_coded(im, n, pal)
 
 
+def scenery():
+    """Redraw the scenery sheets and the two signs only, keeping the hand-made
+    vehicles and clouds: the signs go into their cells of the vehicles sheet.
+    Every sprite keeps its size, so the layout in shapes.dat stands."""
+    sheets, _, block = build()
+    cells = {}
+    for l in block:
+        f = [x.strip() for x in l.split(",")]
+        if f[0] == "SPRITE":
+            cells[f[1]] = tuple(int(v) for v in f[4:8])
+    for l in open(os.path.join(ROOT, "shapes.dat")):
+        f = [x.strip() for x in l.split(",")]
+        if f[0] == "SPRITE" and f[1] in cells and cells[f[1]] != tuple(int(v) for v in f[4:8]):
+            raise SystemExit(f"{f[1]} moved: run make_art.py with no option to rebuild the layout")
+    pal = pinned_palette()
+    slots = pin_slots()
+    names = {slots[n]: c for n, c in COLOURS.items()}
+    for n, im in sheets:
+        if n != "vehicles":
+            save_coded(im, n, pal)
+            continue
+        veh = pngcode.decode(Image.open(os.path.join(ROOT, "sprites", "vehicles.png")), names)
+        for sign in ("forksign", "goalarch"):
+            x, y, w, h = cells[sign]
+            veh.paste((0, 0, 0, 0), (x, y, x + w, y + h))
+            veh.alpha_composite(im.crop((x, y, x + w, y + h)), (x, y))
+        save_coded(veh, "vehicles", pal)
+
+
 def export(name, out):
     """A device sheet back to normal colour, to edit."""
     slots = pin_slots()
@@ -401,7 +402,11 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--recode", action="store_true", help="only code the sheets you replaced with normal-colour PNGs")
     ap.add_argument("--export", nargs=2, metavar=("SHEET", "OUT"), help="write a sheet in normal colour to OUT, to edit")
+    ap.add_argument("--scenery", action="store_true", help="redraw the scenery sheets and signs, keep the vehicles and clouds")
     a = ap.parse_args()
+    if a.scenery:
+        scenery()
+        return
     if a.export:
         export(*a.export)
         return

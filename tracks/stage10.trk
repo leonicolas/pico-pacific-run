@@ -16,7 +16,7 @@ COLOR, grass2, 212, 172, 86
 COLOR, road1, 128, 128, 136
 COLOR, road2, 150, 150, 160
 COLOR, rumble1, 250, 250, 250
-COLOR, rumble2, 40, 170, 170
+COLOR, rumble2, 170, 10, 24
 COLOR, lane, 250, 250, 250
 DECO, 0, palm, -2.2, 29
 DECO, 1, palm, 2.4, 37

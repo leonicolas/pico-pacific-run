@@ -11,7 +11,7 @@ COLOR, bg0c0, 90, 100, 130
 COLOR, bg0c1, 240, 220, 140
 BG, PNG, 88, 32, 0.3, sprites/bg/stage04-0.png
 COLOR, far, 40, 110, 170
-COLOR, grass1, 150, 150, 155
+COLOR, grass1, 150, 150, 160
 COLOR, grass2, 138, 138, 144
 COLOR, road1, 128, 128, 136
 COLOR, road2, 150, 150, 160
