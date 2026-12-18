@@ -8,7 +8,7 @@ line per sheet followed by its SPRITE lines. The sheets are:
   vehicles  car_<col><row>: the player's car, a low-poly wedge convertible
             with two occupants, seen from behind: columns = steering hard
             left .. hard right (yawed -16 .. 16 degrees), rows = uphill /
-            level / downhill (camera looking down 4 / 10 / 16 degrees), at
+            level / downhill (drawn looking down 10 / 4 / 16 degrees; the art in sprites/vehicles.png is hand-made: level flat, uphill tilted up, downhill nose down), at
             half its on-screen size (the engine doubles it);
             sedan, van, truck, hatch: the traffic, seen from behind, each
             with frames turned left and right (<name>_l, <name>_r);
@@ -45,7 +45,8 @@ from PIL import Image, ImageDraw  # noqa: E402
 K = H.K
 COLS, ROWS = K["PL_COLS"], K["PL_ROWS"]
 YAW = [-16, -8, 0, 8, 16]            # degrees, + = nose to the right
-PITCH = [4, 10, 16]                  # camera elevation: uphill, level, downhill
+PITCH = [10, 4, 16]                  # camera elevation: uphill, level, downhill
+TRAFFIC_PITCH = 10
 CAR_PX = K["CAMDEPTH"] * K["HW"] / K["PLAYERZ"] * K["ROAD_W"]   # px per lateral unit at the player
 SCENE_PX = 48                        # px per lateral unit for scenery (scaled at draw time)
 TRAFFIC_PX = CAR_PX / 2              # traffic, likewise
@@ -303,7 +304,7 @@ def build():
             cells.append((f"car_{c}{r}", im, CAR_PX / 2, ax, "SOLID", 0.15))
     for n, fn in TRAFFIC:
         for suf, yaw in (("_l", -TRAFFIC_YAW), ("", 0), ("_r", TRAFFIC_YAW)):
-            im, ax = draw_polys(car_view(yaw, PITCH[1], fn), TRAFFIC_PX)
+            im, ax = draw_polys(car_view(yaw, TRAFFIC_PITCH, fn), TRAFFIC_PX)
             cells.append((n + suf, im, TRAFFIC_PX, ax, "SOLID", 0.15))
     for n, fn in (("forksign", SC.forksign), ("goalarch", SC.goalarch)):
         im, px = fn(C)
