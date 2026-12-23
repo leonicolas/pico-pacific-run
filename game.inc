@@ -1,6 +1,7 @@
 ' ============================================================================
 ' game.inc - one run: title over the start line, countdown, the checkpoint
-' timer, gears, score and distance, then TIME UP or GOAL and the result.
+' timer, gears, score, distance and run time, then TIME UP or GOAL, the
+' result and any new record (scores.inc).
 ' ============================================================================
 
 CONST START_TIME! = 75.0        ' seconds on the clock at the start
@@ -13,11 +14,13 @@ CONST OVER_T! = 1.5             ' seconds stopped after TIME UP before GAME OVER
 
 DIM gTime!, gScore!, gDist!, gGear%, gOver!, gGoal%
 DIM gPath%(5), gNPath%
+DIM gRun!, gSplit!(5), gNSplit%, gSplitAt!   ' run time, stage times
 
 ' Title, then runs until Back is pressed on the title.
 SUB Main
   EngineInit "shapes.dat"
   LoadRoute "tracks/route.dat"
+  ScoreLoad
   trafficOn% = 1
   spdKmh! = 0.024                ' top speed shows as 288 km/h
   DO
@@ -39,6 +42,9 @@ FUNCTION RunGame%()
   gDist! = 0
   gOver! = 0
   gGoal% = 0
+  gRun! = 0
+  gNSplit% = 0
+  gSplitAt! = 0
   gNPath% = 1
   gPath%(0) = 1
   SetGear 0
@@ -56,6 +62,7 @@ FUNCTION RunGame%()
     Drive dt!
     IF gOver! > OVER_T! THEN
       Result "GAME OVER"
+      ScoreRecord INT(gScore!), gRun!, 0, ""
       EXIT FUNCTION
     END IF
     EngineStep dt!
@@ -66,6 +73,7 @@ FUNCTION RunGame%()
       gOver! = 0
       gPath%(gNPath%) = curStage%
       INC gNPath%
+      AddSplit
       ShowMsg "CHECKPOINT +" + STR$(lastBonus!) + "S", 2
       HudReset
       t0! = TIMER
@@ -73,10 +81,12 @@ FUNCTION RunGame%()
       stageEvt% = 0
       gGoal% = INT(gTime!) * BONUS_K%
       INC gScore!, gGoal%
+      AddSplit
       ShowMsg "GOAL!", 4
     END IF
     IF raceState% = RS_DONE% AND doneT! > 4 THEN
       Result "GOAL - " + goalName$
+      ScoreRecord INT(gScore!), gRun!, curStage%, goalName$
       EXIT FUNCTION
     END IF
     HudDraw
@@ -107,6 +117,7 @@ SUB Drive(dt!)
     inBrk% = 0
     IF pSpd! < 1 THEN INC gOver!, dt!
   END IF
+  INC gRun!, dt!
   INC gDist!, pSpd! * dt!
   INC gScore!, pSpd! * dt! * SCORE_K!
 END SUB
@@ -117,18 +128,31 @@ SUB SetGear(g%)
   IF raceState% <> RS_RACE% THEN msgT! = 0
 END SUB
 
-' The title over the start line. Returns 0 for Back (quit).
+' The title over the start line, taking turns with the top 10 and the best
+' times every 6 s (Left/Right: next page). Returns 0 for Back (quit).
 FUNCTION TitleWait%()
-  FRAMEBUFFER WRITE L
-  CLS 0
-  ShadowText HW%, 70, "PACIFIC RUN", 3, kHudHi%
-  ShadowText HW%, 120, "PRESS START", 1, kHud%
-  ShadowText HW%, 140, "C = GEAR   ESC = QUIT", 1, kHudDim%
-  FRAMEBUFFER WRITE F
+  LOCAL pg%, t!
+  pg% = -1
+  t! = TIMER
   DO
+    IF pg% < 0 OR TIMER - t! > 6000 THEN
+      pg% = (pg% + 1) MOD 3
+      t! = TIMER
+      IF pg% = 0 THEN
+        FRAMEBUFFER WRITE L
+        CLS 0
+        ShadowText HW%, 70, "PACIFIC RUN", 3, kHudHi%
+        ShadowText HW%, 120, "PRESS START", 1, kHud%
+        ShadowText HW%, 140, "C = GEAR   ESC = QUIT", 1, kHudDim%
+        FRAMEBUFFER WRITE F
+      ELSE
+        ShowTable pg% - 1, 0
+      END IF
+    END IF
     PAUSE 20
     ReadInput
     IF inBackP% THEN EXIT FUNCTION
+    IF inLeftP% OR inRightP% THEN t! = 0
   LOOP UNTIL inOKP%
   TitleWait% = 1
 END FUNCTION
@@ -148,19 +172,38 @@ FUNCTION PauseWait%()
   PauseWait% = 1
 END FUNCTION
 
-' The end of a run: title t$, distance and score, until OK.
+' The end of a run: title t$, distance, run time, stage times and score,
+' until OK.
 SUB Result(t$)
+  LOCAL a$, k%
   FRAMEBUFFER WRITE L
   CLS 0
-  BOX 40, 60, SW% - 80, 110, 1, kHud%, kMenuBg%
-  TEXT HW%, 80, LEFT$(t$, 24), "CM", 1, 2, kHudHi%, kMenuBg%
-  TEXT HW%, 108, "DISTANCE " + STR$(gDist! * spdKmh! / 3600, 0, 2) + " KM", "CM", 1, 1, kHud%, kMenuBg%
-  IF gGoal% > 0 THEN TEXT HW%, 124, "TIME BONUS " + STR$(gGoal%), "CM", 1, 1, kHud%, kMenuBg%
-  TEXT HW%, 140, "SCORE " + STR$(INT(gScore!)), "CM", 1, 1, kHudHi%, kMenuBg%
-  TEXT HW%, 158, "PRESS START", "CM", 1, 1, kHudDim%, kMenuBg%
+  BOX 24, 36, SW% - 48, 160, 1, kHud%, kMenuBg%
+  TEXT HW%, 52, LEFT$(t$, 24), "CM", 1, 2, kHudHi%, kMenuBg%
+  TEXT HW%, 76, "DISTANCE " + STR$(gDist! * spdKmh! / 3600, 0, 2) + " KM", "CM", 1, 1, kHud%, kMenuBg%
+  TEXT HW%, 90, "RUN TIME " + RunTime$(gRun!), "CM", 1, 1, kHud%, kMenuBg%
+  IF gNSplit% > 0 THEN
+    TEXT HW%, 106, "STAGE TIMES", "CM", 7, 1, kHudDim%, kMenuBg%
+    a$ = ""
+    FOR k% = 0 TO gNSplit% - 1
+      a$ = a$ + " " + STR$(gSplit!(k%), 0, 1)
+    NEXT k%
+    TEXT HW%, 119, MID$(a$, 2), "CM", 1, 1, kHud%, kMenuBg%
+  END IF
+  IF gGoal% > 0 THEN TEXT HW%, 138, "TIME BONUS " + STR$(gGoal%), "CM", 1, 1, kHud%, kMenuBg%
+  TEXT HW%, 154, "SCORE " + STR$(INT(gScore!)), "CM", 1, 1, kHudHi%, kMenuBg%
+  TEXT HW%, 180, "PRESS START", "CM", 1, 1, kHudDim%, kMenuBg%
   FRAMEBUFFER WRITE F
   DO
     PAUSE 20
     ReadInput
   LOOP UNTIL inOKP% OR inBackP%
+END SUB
+
+' Close the current stage's time (at a checkpoint or the goal).
+SUB AddSplit
+  IF gNSplit% > 5 THEN EXIT SUB
+  gSplit!(gNSplit%) = gRun! - gSplitAt!
+  gSplitAt! = gRun!
+  INC gNSplit%
 END SUB

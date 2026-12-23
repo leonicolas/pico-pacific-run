@@ -4,3 +4,4 @@ __pycache__/
 /out*.png
 .superpowers/
 sprites/pacific-run-vehicle-drivers.png
+scores.dat

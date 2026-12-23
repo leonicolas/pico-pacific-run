@@ -26,6 +26,7 @@ OPTION DEFAULT NONE
 ' the game
 #INCLUDE "game.inc"
 #INCLUDE "hud.inc"
+#INCLUDE "scores.inc"
 
 Main
 END

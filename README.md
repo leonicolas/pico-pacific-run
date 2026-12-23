@@ -11,6 +11,7 @@ Drive a red convertible down a coast highway, through city traffic, pine forests
 - **Traffic.** Sedans, vans, trucks and hatchbacks drive in their own lanes, queue behind each other and follow their own road through the forks.
 - **A car that moves.** The convertible leans as you steer, and its nose rises on climbs and dips on descents: 15 frames in all.
 - **16-bit style art** in 16 colours: shaded, dithered scenery, layered backdrops and dithered skies, with a new look for each stage.
+- **Records on the SD card.** The top 10 scores and the fastest run to each goal are saved with your initials.
 - **Two gears.** LOW pulls hard from a standstill but tops out early; HIGH is slow off the line but reaches full speed.
 
 All the screenshots in this file come from the engine's PC preview tool, which draws a view exactly as the game does on the device. They show the scene only; on the device the HUD (score, time, speed, gear and a route map) is drawn over it.
@@ -86,7 +87,9 @@ Press **Start** on the title screen. After the countdown the clock starts.
 - When the clock reaches zero the car coasts. If it reaches a fork before it stops, the added time saves the run; if it stops first, the game is over.
 - Reach a goal to finish. Every whole second still on the clock adds 500 points.
 
-**Score:** you earn points for every metre you drive, so going fast pays. The result screen shows the distance, the time bonus and the score.
+**Score:** you earn points for every metre you drive, so going fast pays. The result screen shows the distance, the run time (to the hundredth of a second, stage loads not counted), each stage's time, the time bonus and the score.
+
+**Records:** the game keeps the **top 10 scores** and the **fastest run to each of the 5 goals** in `scores.dat` on the SD card, so they survive power-off. A run that makes either table asks for your 3 initials (Up/Down picks a letter, OK moves on; your last initials are filled in). The title screen takes turns showing the title, the top 10 and the best times; Left/Right flips to the next page.
 
 ### Controls
 
@@ -98,6 +101,7 @@ Press **Start** on the title screen. After the countdown the clock starts.
 | Change gear (LOW / HIGH) | C | L1 or R1 |
 | Pause | P or Esc | Start |
 | Start / confirm | Enter or Space | A |
+| Next page on the title screen | Left / Right | D-pad |
 | End the run (on the pause screen) | Esc | B |
 | Quit the game (on the title screen) | Esc | B |
 
@@ -123,7 +127,7 @@ You need a **Pico Computer 3** with the `PicoMitePC3` firmware, the default `OPT
 
    ```
    pacific/
-     pacific.bas  game.inc  hud.inc  shapes.dat
+     pacific.bas  game.inc  hud.inc  scores.inc  shapes.dat
      engine/      (the .inc files; tools/ and docs/ are optional)
      tracks/      (stage01.trk ... stage15.trk, route.dat)
      sprites/     (the sheet PNGs and bg/)
@@ -149,6 +153,7 @@ The game runs on [pico-race-engine](https://github.com/leonicolas/pico-race-engi
 | `pacific.bas` | The main program: includes the engine, then the game |
 | `game.inc` | Title, the run loop, checkpoint timer, gears, score, results |
 | `hud.inc` | The HUD and the route map, drawn on a layer over the scene |
+| `scores.inc` | Records: top 10 and best times, saved to `scores.dat`, initials entry |
 | `shapes.dat` | Pinned colours, the car frames, traffic and scenery sprites (partly generated) |
 | `tracks/` | The 15 stages and `route.dat` (generated) |
 | `sprites/` | Sprite sheets, clouds and stage backdrops (`bg/`) |
