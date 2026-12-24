@@ -160,25 +160,56 @@ You need a **Pico Computer 3** with the `PicoMitePC3` firmware, the default `OPT
 
 ### On a PC
 
-[pc3host](https://github.com/UKTailwind/pc3host) runs the Pico Computer 3's BASIC on a PC. It translates the program to C and runs it in a window, with the board's own graphics and sound code, the MOD player included.
+[pc3host](https://github.com/UKTailwind/pc3host) runs the Pico Computer 3's BASIC on a PC. It translates the program to C and runs it in a window, with the board's own graphics and sound code, the MOD player included. Releases are at <https://github.com/UKTailwind/pc3host/releases>.
 
-1. Download the latest release from <https://github.com/UKTailwind/pc3host/releases>:
-   - **Linux** (and WSL): `pc3host_<version>_amd64.deb`, installed with `sudo dpkg -i pc3host_<version>_amd64.deb`.
-     - It installs under `/opt/pc3` and puts the PC3 compiler on the PATH as `pc3cc`.
-     - `pc3` opens a shell where the compiler is plain `cc`, as on the board.
-     - After upgrading, run `pkill pc3d`, so the next program starts the new display server.
-   - **Windows:** `pc3host-<version>-win64.zip`. Unpack it anywhere and run `pc3.cmd`: it opens a command prompt with the tools on the PATH.
+In every case, first clone the game with its engine (step 1 above). GitHub's "Download ZIP" leaves out the `engine/` submodule, so use git.
 
-2. Clone the game with its engine (step 1 above), then run it from the game's folder:
+#### Linux (and WSL on Windows)
+
+1. Download `pc3host_<version>_amd64.deb` from the latest release and install it:
+
+   ```sh
+   sudo dpkg -i pc3host_<version>_amd64.deb
+   ```
+
+   It installs under `/opt/pc3` and puts the PC3 compiler on the PATH as `pc3cc`. (`pc3` opens a shell where it is plain `cc`, as on the board.)
+
+2. Run the game from its folder:
 
    ```sh
    cd pico-pacific-run
-   pc3cc -r pacific.bas          # Windows (in the pc3.cmd prompt): cc -r pacific.bas
+   pc3cc -r pacific.bas
    ```
 
-   `-r` translates, compiles and runs the game. `#INCLUDE` lines are expanded, so `CMM2 RUN` is not needed. The translation leaves `pacific.c` and `pacific.bc` behind; they are ignored by git. Next time you can start the compiled game directly with `bcrun pacific.bc`.
+   Next time, `bcrun pacific.bc` starts the compiled game directly.
 
-   A window opens at twice the board's size. Set `PC3_SCALE=1` before the first run for 640x480. The sound starts quiet: **Ctrl+Alt+Up** and **Ctrl+Alt+Down** change the volume.
+#### Windows
+
+1. Download `pc3host-<version>-win64.zip` from the latest release. Before unpacking it, right-click it, choose **Properties** and tick **Unblock**. The programs are not signed, so Windows asks about them less this way. Smart App Control refuses them outright.
+2. Unpack the zip anywhere and run its `install.cmd`. It puts the tools on your account's PATH and teaches Windows to run `.bc` files, without administrator rights. It also replaces an older pc3host; `uninstall.cmd` takes it all out again. To try it without installing anything, run `pc3.cmd` instead: it opens a command prompt with the tools on the PATH.
+3. Open a **new** command prompt and run the game from its folder:
+
+   ```bat
+   cd pico-pacific-run
+   cc -r pacific.bas
+   ```
+
+   Next time, `pacific.bc` starts the compiled game by its name.
+
+#### macOS
+
+pc3host has no macOS release, and its README covers only Linux, WSL and Windows. To play on a Mac, run Linux in a virtual machine (for example [UTM](https://mac.getutm.app/)) and follow the Linux steps there:
+
+- **Intel Mac:** an x86-64 Linux VM runs the `.deb` as it is.
+- **Apple Silicon:** the `.deb` is x86-64 only. Either emulate an x86-64 VM in UTM (it works, but slowly), or build pc3host from source in an ARM Linux VM (`cmake`, as its README describes). Neither is supported by pc3host or has been tested with this game.
+
+#### In the window
+
+`-r` translates, compiles and runs the game. `#INCLUDE` lines are expanded, so `CMM2 RUN` is not needed. The translation leaves `pacific.c` and `pacific.bc` beside the game; git ignores them.
+
+- **Window size:** the window opens at twice the board's size. Set `PC3_SCALE=1` before the first run for 640x480 (`export PC3_SCALE=1` on Linux, `set PC3_SCALE=1` on Windows).
+- **Volume:** the sound starts quiet. **Ctrl+Alt+Up** and **Ctrl+Alt+Down** change it.
+- **Upgrading:** the display server stays up after the game ends. Close the window, or run `pkill pc3d` on Linux, so the next run starts the new one.
 
 How the PC differs from the board:
 
