@@ -172,13 +172,14 @@ In every case, first clone the game with its engine (step 1 above). GitHub's "Do
    sudo dpkg -i pc3host_<version>_amd64.deb
    ```
 
-   It installs under `/opt/pc3` and puts the PC3 compiler on the PATH as `pc3cc`. (`pc3` opens a shell where it is plain `cc`, as on the board.)
+   It installs under `/opt/pc3`. The PC3's compiler is called `cc`, as on the board, so it is not put on the system PATH, where it would clash with the PC's own compiler. The `pc3` command opens a shell with the PC3 tools first.
 
-2. Run the game from its folder:
+2. Open that shell and run the game from its folder:
 
    ```sh
+   pc3
    cd pico-pacific-run
-   pc3cc -r pacific.bas
+   cc -r pacific.bas
    ```
 
    Next time, `bcrun pacific.bc` starts the compiled game directly.
