@@ -35,6 +35,7 @@ FUNCTION RunGame%()
   StartRoute
   HudReset
   RenderFrame
+  ScoreLoadNote
   IF TitleWait%() = 0 THEN EXIT FUNCTION
   RunGame% = 1
   gTime! = START_TIME!

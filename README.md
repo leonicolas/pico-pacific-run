@@ -91,7 +91,7 @@ Press **Start** on the title screen. After the countdown the clock starts.
 
 **Records:** the game keeps the **top 10 scores** and the **fastest run to each of the 5 goals** in `scores.dat` on the SD card, so they survive power-off. A run that makes either table asks for your 3 initials (Up/Down picks a letter, OK moves on; your last initials are filled in). The title screen takes turns showing the title, the top 10 and the best times; Left/Right flips to the next page.
 
-If saving fails (no card, a full or write-protected card, or another SD error), the game shows a **COULD NOT SAVE RECORDS** box with the reason and carries on after you press Start. The new records still count until you switch off, and the next save that works writes them to the card. A missing `scores.dat` is fine (the tables start empty), but if the card can't be read at all when the game starts, the game stops with an error.
+If saving fails (no card, a full or write-protected card, or another SD error), the game shows a **COULD NOT SAVE RECORDS** box with the reason and carries on after you press Start. The new records still count until you switch off, and the next save that works writes them to the card. A missing `scores.dat` is fine (the tables start empty). If `scores.dat` is there but can't be read when the game starts, the title shows a **COULD NOT READ RECORDS** box and the game is played without the old records; it then won't save for the rest of the session, so the old file is never written over. Restart once the card is fixed.
 
 ### Controls
 

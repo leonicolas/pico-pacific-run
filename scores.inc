@@ -20,7 +20,9 @@ DIM topGoal$(NTOP% - 1) LENGTH 16, topN%
 DIM bestIni$(NGOAL% - 1) LENGTH 3, bestRun!(NGOAL% - 1), bestPts%(NGOAL% - 1)
 DIM bestGoal$(NGOAL% - 1) LENGTH 16
 DIM lastIni$ LENGTH 3
-DIM scErr$ LENGTH 64            ' the first error while saving ("" = none)
+DIM scErr$ LENGTH 64            ' the first SD error while reading or saving ("" = none)
+DIM scLoadErr$ LENGTH 64        ' the error from ScoreLoad, shown on the title once
+DIM scNoSave%                   ' 1 = scores.dat could not be read: never write over it
 DIM newTop%, newBest%           ' rows to highlight after a record (-1 = none)
 
 ' First stage of the last row (the first goal stage).
@@ -31,11 +33,14 @@ END FUNCTION
 ' Read scores.dat (if there is one) and the goal names from the goal stages.
 ' Call after LoadRoute.
 SUB ScoreLoad
-  LOCAL l$, k%, n%, g$
+  LOCAL l$, k%, n%, x%
   topN% = 0
   lastIni$ = "AAA"
   newTop% = -1
   newBest% = -1
+  scErr$ = ""
+  scLoadErr$ = ""
+  scNoSave% = 0
   FOR k% = 0 TO NGOAL% - 1
     bestIni$(k%) = ""
     bestRun!(k%) = 0
@@ -44,42 +49,104 @@ SUB ScoreLoad
     n% = GoalBase%() + k%
     IF n% <= MAX_STAGE% THEN
       IF routeFile$(n%) <> "" THEN
-        OPEN routeFile$(n%) FOR INPUT AS #3
-        DO WHILE NOT EOF(#3)
-          LINE INPUT #3, l$
-          SetLine l$
-          IF UCASE$(Fld$(1)) = "GOAL" THEN bestGoal$(k%) = LEFT$(Fld$(2), 16)
-        LOOP
-        CLOSE #3
+        IF ScOpenR%(routeFile$(n%)) THEN
+          DO WHILE ScGet%(l$)
+            SetLine l$
+            IF UCASE$(Fld$(1)) = "GOAL" THEN bestGoal$(k%) = LEFT$(Fld$(2), 16)
+          LOOP
+          ScClose
+        END IF
+        IF scErr$ <> "" AND scLoadErr$ = "" THEN scLoadErr$ = scErr$
+        scErr$ = ""
       END IF
     END IF
   NEXT k%
-  IF MM.INFO(EXISTS FILE SC_FILE$) <> 1 THEN EXIT SUB
-  OPEN SC_FILE$ FOR INPUT AS #3
-  DO WHILE NOT EOF(#3)
-    LINE INPUT #3, l$
-    SetLine l$
-    SELECT CASE UCASE$(Fld$(1))
-      CASE "NAME"
-        IF Fld$(2) <> "" THEN lastIni$ = LEFT$(UCASE$(Fld$(2)), 3)
-      CASE "TOP"
-        IF topN% < NTOP% AND curN% >= 5 THEN
-          topIni$(topN%) = LEFT$(UCASE$(Fld$(2)), 3)
-          topPts%(topN%) = FldI%(3)
-          topRun!(topN%) = FldF!(4)
-          topGoal$(topN%) = LEFT$(Fld$(5), 16)
-          INC topN%
-        END IF
-      CASE "BEST"
-        k% = FldI%(2) - GoalBase%()
-        IF k% >= 0 AND k% < NGOAL% AND curN% >= 5 THEN
-          bestIni$(k%) = LEFT$(UCASE$(Fld$(3)), 3)
-          bestRun!(k%) = FldF!(4)
-          bestPts%(k%) = FldI%(5)
-        END IF
-    END SELECT
-  LOOP
+  ON ERROR SKIP 1
+  x% = MM.INFO(EXISTS FILE SC_FILE$)
+  IF MM.ERRNO THEN
+    scErr$ = ErrText$()
+  ELSEIF x% = 1 THEN
+    IF ScOpenR%(SC_FILE$) THEN
+      DO WHILE ScGet%(l$)
+        SetLine l$
+        SELECT CASE UCASE$(Fld$(1))
+          CASE "NAME"
+            IF Fld$(2) <> "" THEN lastIni$ = LEFT$(UCASE$(Fld$(2)), 3)
+          CASE "TOP"
+            IF topN% < NTOP% AND curN% >= 5 THEN
+              topIni$(topN%) = LEFT$(UCASE$(Fld$(2)), 3)
+              topPts%(topN%) = FldI%(3)
+              topRun!(topN%) = FldF!(4)
+              topGoal$(topN%) = LEFT$(Fld$(5), 16)
+              INC topN%
+            END IF
+          CASE "BEST"
+            k% = FldI%(2) - GoalBase%()
+            IF k% >= 0 AND k% < NGOAL% AND curN% >= 5 THEN
+              bestIni$(k%) = LEFT$(UCASE$(Fld$(3)), 3)
+              bestRun!(k%) = FldF!(4)
+              bestPts%(k%) = FldI%(5)
+            END IF
+        END SELECT
+      LOOP
+      ScClose
+    END IF
+  END IF
+  ' scores.dat could not be read: keep it as it is (no saves this session)
+  IF scErr$ <> "" THEN
+    scLoadErr$ = scErr$
+    scNoSave% = 1
+  END IF
+  scErr$ = ""
+END SUB
+
+' Guarded reading: the first error goes to scErr$ and ends the reading.
+' Open f$ as #3 for input; 0 if that failed.
+FUNCTION ScOpenR%(f$)
+  ON ERROR SKIP 1
+  OPEN f$ FOR INPUT AS #3
+  IF MM.ERRNO THEN
+    scErr$ = ErrText$()
+  ELSE
+    ScOpenR% = 1
+  END IF
+END FUNCTION
+
+' The next line of #3 into l$; 0 at the end of the file or after an error.
+FUNCTION ScGet%(l$)
+  LOCAL e%
+  IF scErr$ <> "" THEN EXIT FUNCTION
+  ON ERROR SKIP 1
+  e% = EOF(#3)
+  IF MM.ERRNO THEN
+    scErr$ = ErrText$()
+    EXIT FUNCTION
+  END IF
+  IF e% THEN EXIT FUNCTION
+  ON ERROR SKIP 1
+  LINE INPUT #3, l$
+  IF MM.ERRNO THEN
+    scErr$ = ErrText$()
+    EXIT FUNCTION
+  END IF
+  ScGet% = 1
+END FUNCTION
+
+' Close #3, ignoring errors (it is only read).
+SUB ScClose
+  ON ERROR SKIP 1
   CLOSE #3
+END SUB
+
+' After the title is first drawn: tell the player if ScoreLoad failed.
+SUB ScoreLoadNote
+  IF scLoadErr$ = "" THEN EXIT SUB
+  IF scNoSave% THEN
+    ScFailed "COULD NOT READ RECORDS", scLoadErr$, "RECORDS WILL NOT BE SAVED"
+  ELSE
+    ScFailed "COULD NOT READ GOAL NAMES", scLoadErr$, "CHECK THE SD CARD"
+  END IF
+  scLoadErr$ = ""
 END SUB
 
 ' Write every record to scores.dat. If the SD card fails (missing, locked,
@@ -87,6 +154,10 @@ END SUB
 SUB ScoreSave
   LOCAL k%
   scErr$ = ""
+  IF scNoSave% THEN
+    ScFailed "RECORDS NOT SAVED", "SCORES.DAT COULD NOT BE READ AT START, SO IT IS LEFT AS IT WAS.", "RESTART TO TRY AGAIN"
+    EXIT SUB
+  END IF
   ON ERROR SKIP 1
   OPEN SC_FILE$ FOR OUTPUT AS #3
   IF MM.ERRNO THEN
@@ -106,7 +177,8 @@ SUB ScoreSave
     CLOSE #3
     IF MM.ERRNO AND scErr$ = "" THEN scErr$ = ErrText$()
   END IF
-  IF scErr$ <> "" THEN SaveFailed
+  IF scErr$ <> "" THEN ScFailed "COULD NOT SAVE RECORDS", scErr$, "CHECK THE SD CARD"
+  scErr$ = ""
 END SUB
 
 ' One line of scores.dat; the first error is kept in scErr$.
@@ -126,15 +198,15 @@ FUNCTION ErrText$()
   ErrText$ = LEFT$(e$, 64)
 END FUNCTION
 
-' Tell the player the records could not be saved, until OK.
-SUB SaveFailed
+' An SD card problem box: title, the error (two lines), a hint; until OK.
+SUB ScFailed(h$, e$, n$)
   FRAMEBUFFER WRITE L
   CLS 0
   BOX 16, 70, SW% - 32, 100, 1, kAlert%, kMenuBg%
-  TEXT HW%, 86, "COULD NOT SAVE RECORDS", "CM", 1, 1, kHudHi%, kMenuBg%
-  TEXT HW%, 104, LEFT$(scErr$, 37), "CM", 7, 1, kHud%, kMenuBg%
-  TEXT HW%, 116, MID$(scErr$, 38, 37), "CM", 7, 1, kHud%, kMenuBg%
-  TEXT HW%, 134, "CHECK THE SD CARD", "CM", 1, 1, kHud%, kMenuBg%
+  TEXT HW%, 86, h$, "CM", 1, 1, kHudHi%, kMenuBg%
+  TEXT HW%, 104, LEFT$(e$, 37), "CM", 7, 1, kHud%, kMenuBg%
+  TEXT HW%, 116, MID$(e$, 38, 37), "CM", 7, 1, kHud%, kMenuBg%
+  TEXT HW%, 134, n$, "CM", 1, 1, kHud%, kMenuBg%
   TEXT HW%, 156, "PRESS START", "CM", 7, 1, kHudDim%, kMenuBg%
   FRAMEBUFFER WRITE F
   DO
