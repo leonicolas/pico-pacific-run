@@ -127,24 +127,33 @@ def rect(box):
 
 
 # ---------------------------------------------------------------- coast
-def palm(C):
-    """A leaning palm: a ringed, curving trunk and a crown of drooping fronds."""
-    a = Art(C, 24, 40)
-    top = (14, 11)
+def palm(C, other=False):
+    """A leaning palm: a ringed, curving trunk and a crown of drooping fronds
+    (other: a taller one leaning the other way)."""
+    h = 44 if other else 40
+    a = Art(C, 24, h)
+    sg = -1 if other else 1
+    x0 = 15 if other else 9
+    top = (x0 + sg * 5, 11)
+
+    def tx(t):
+        return x0 + sg * 5 * t * t
 
     def trunk(d):
         for i in range(30):
             t = i / 29
-            x = 9 + 5 * t * t
-            y = 39 - t * 27
+            x = tx(t)
+            y = h - 1 - t * (h - 13)
             r = 2.2 - t * 0.9
             d.ellipse([x - r, y - 1, x + r, y + 1], fill=255)
     a.part(trunk, WOOD, "cyl", bias=-0.1)
     for i in range(3, 28, 3):                      # trunk rings
         t = i / 29
-        x, y = 9 + 5 * t * t, round(39 - t * 27)
+        x, y = tx(t), round(h - 1 - t * (h - 13))
         a.line([(x - 1, y), (x + 1, y)], "cardark")
     fronds = ((-165, 11), (-135, 10), (-100, 7), (-70, 9), (-30, 11), (5, 10), (150, 8))
+    if other:
+        fronds = ((-180 - g, ln) for g, ln in ((-160, 10), (-125, 11), (-95, 8), (-60, 10), (-20, 11), (10, 9), (160, 7)))
     for ang, ln in fronds:
         def frond(d, ang=ang, ln=ln):
             pts = []
@@ -156,8 +165,8 @@ def palm(C):
                 d.line([x0, y0, x1, y1], fill=255, width=3 if s < 5 else 2)
         a.part(frond, GREEN, "vert", bias=-0.15, spread=1.3)
     a.part(ell([top[0] - 2, top[1] - 1, top[0] + 2, top[1] + 3]), ("wood", "carshade", "cardark"), "blob")
-    for x, y in ((12, 13), (15, 14)):              # coconuts
-        a.dot(x, y, "cardark")
+    for dx, dy in ((-2, 2), (1, 3)):               # coconuts
+        a.dot(top[0] + dx, top[1] + dy, "cardark")
     return a.done(36)
 
 
@@ -480,6 +489,206 @@ def vent(C):
     for cx, cy, r in ((14, 9, 4), (11, 4, 3), (17, 2, 2)):
         a.part(ell([cx - r, cy - r, cx + r, cy + r]), ("white", "stone", "cardark"), "blob")
     return a.done(36)
+
+
+# ---------------------------------------------------------------- variants
+def bush(C, w=22, h=14, ramp=GREEN, seed=0):
+    """A low shrub of overlapping leafy clumps."""
+    a = Art(C, w, h)
+    k = [(0.25, 0.55, 0.3), (0.55, 0.35, 0.36), (0.78, 0.6, 0.26), (0.45, 0.7, 0.3)]
+    for i, (fx, fy, fr) in enumerate(k[seed % 2:] + k[:seed % 2]):
+        r = fr * w * 0.9
+        cx, cy = fx * w, fy * h
+        a.part(ell([cx - r, cy - r * 0.8, cx + r, min(h - 1, cy + r * 0.8)]), ramp, "blob", spread=1.1)
+    return a.done(36)
+
+
+def lifeguard(C):
+    """A lifeguard tower: a white hut with a red roof on wooden stilts and a ramp."""
+    a = Art(C, 30, 36)
+    for x0, x1 in ((7, 9), (22, 20)):
+        a.line([(x0, 35), (x1, 18)], "wood", width=2)
+    a.line([(9, 28), (21, 28)], "wood")
+    a.line([(2, 35), (9, 22)], "wood", width=2)                       # the ramp
+    a.part(rect([6, 9, 24, 19]), WHITEWALL, "cyl", spread=1.1)
+    a.part(rect([9, 11, 21, 14]), ("carglass", "stone"), "flat", bias=0.3)
+    a.part(poly([(3, 10), (15, 2), (27, 10)]), RED, "cyl")
+    a.part(rect([24, 0, 25, 9]), DARK, "cyl")
+    a.part(poly([(25, 0), (29, 1), (25, 3)]), RED, "flat")
+    return a.done(32)
+
+
+def oak(C):
+    """A broad leafy tree: a forked trunk under a crown of round clumps."""
+    a = Art(C, 30, 40)
+    a.part(poly([(13, 39), (17, 39), (16, 26), (20, 20), (18, 19), (15, 23), (12, 18), (10, 19), (14, 26)]),
+           WOOD, "cyl")
+    for cx, cy, r in ((9, 16, 8), (21, 15, 8), (15, 9, 9), (15, 19, 8)):
+        a.part(ell([cx - r, cy - r, cx + r, cy + r * 0.85]), GREEN, "blob", spread=1.15, bias=-0.05)
+    return a.done(32)
+
+
+def young_pine(C, snow=False):
+    """A small conifer of three tiers (snow-laden or not)."""
+    a = Art(C, 18, 34)
+    a.part(rect([8, 28, 9, 33]), WOOD, "cyl")
+    for top, bot, hw in ((0, 11, 4), (6, 20, 6), (13, 29, 8)):
+        pts = [(8.5, top)]
+        n = hw + 1
+        for i in range(n + 1):
+            pts.append((8.5 + hw - 2 * hw * i / n, bot - (2 if i % 2 else 0)))
+        a.part(poly(pts), GREEN, "cyl", bias=-0.1, spread=0.85)
+        if snow:
+            sh = (bot - top) * 0.45
+            a.part(poly([(8.5, top), (8.5 + hw * 0.7, top + sh), (8.5, top + sh - 1), (8.5 - hw * 0.7, top + sh)]),
+                   SNOW, "cyl", spread=1.2)
+    return a.done(32)
+
+
+def snow_rock(C):
+    """A grey rock under a cap of snow."""
+    a = Art(C, 22, 12)
+    a.part(ell([1, 2, 20, 21]), GREY, "blob", bias=0.15)
+    a.part(poly([(3, 6), (7, 2), (14, 1), (19, 5), (15, 6), (11, 5), (7, 7)]), SNOW, "vert", spread=0.9)
+    return a.done(40)
+
+
+def telepole(C):
+    """A wooden telephone pole: a cross-arm, insulators and a sagging wire stub."""
+    a = Art(C, 14, 50)
+    a.part(rect([6, 2, 7, 49]), WOOD, "cyl")
+    a.part(rect([0, 6, 13, 7]), WOOD, "vert")
+    for x in (1, 4, 9, 12):
+        a.dot(x, 5, "carglass")
+    a.part(rect([0, 12, 13, 12]), ("wood",), "flat")
+    a.line([(5, 30), (8, 30)], "cardark")                            # climbing steps
+    a.line([(5, 36), (8, 36)], "cardark")
+    return a.done(30, outline=False)
+
+
+def post(C):
+    """A white roadside marker post with a red reflector."""
+    a = Art(C, 4, 14)
+    a.part(rect([0, 0, 3, 13]), WHITEWALL, "cyl")
+    a.part(rect([0, 2, 3, 4]), RED, "cyl")
+    a.line([(0, 13), (3, 13)], "cardark")
+    return a.done(40, outline=False)
+
+
+def drybush(C, w=18, h=10):
+    """A dry, twiggy bush of the plains."""
+    a = Art(C, w, h)
+    a.part(ell([1, 1, w - 2, h * 2 - 2]), ("wood", "carshade", "cardark"), "blob", spread=1.1)
+    for x in range(3, w - 2, 3):
+        a.line([(x, h - 2), (x + 1, 2 + x % 3)], "carshade")
+    return a.done(40)
+
+
+def lamp(C):
+    """A street lamp: a grey pole, a curved arm and a lit lantern."""
+    a = Art(C, 12, 48)
+    a.part(rect([2, 4, 3, 47]), GREY, "cyl")
+    a.part(rect([1, 44, 4, 47]), DARK, "cyl")
+    a.line([(3, 4), (6, 1), (9, 1)], "stone", width=2)
+    a.part(poly([(7, 2), (11, 2), (10, 5), (8, 5)]), DARK, "flat")
+    a.part(rect([8, 5, 10, 6]), ("white", "carglass"), "flat")
+    return a.done(30)
+
+
+def citytree(C):
+    """A round street tree in a stone planter."""
+    a = Art(C, 18, 30)
+    a.part(rect([8, 16, 9, 26]), WOOD, "cyl")
+    a.part(ell([1, 1, 16, 19]), GREEN, "blob", spread=1.1)
+    a.part(ell([5, 8, 13, 16]), GREEN, "blob", bias=0.3)
+    a.part(rect([3, 25, 14, 29]), GREY, "cyl")
+    return a.done(30)
+
+
+def orchard(C):
+    """A fruit tree: a short trunk, a round crown and red fruit."""
+    a = Art(C, 24, 30)
+    a.part(rect([11, 18, 13, 29]), WOOD, "cyl")
+    for cx, cy, r in ((8, 13, 7), (16, 12, 7), (12, 8, 8)):
+        a.part(ell([cx - r, cy - r, cx + r, cy + r * 0.9]), GREEN, "blob", spread=1.1)
+    for x, y in ((6, 12), (12, 6), (17, 14), (10, 15), (15, 9)):
+        a.dot(x, y, "carbody")
+    return a.done(32)
+
+
+def haybale(C):
+    """A round hay bale lying on its side."""
+    a = Art(C, 20, 13)
+    a.part(rect([2, 1, 17, 12]), ("white", "wood", "carshade"), "cyl", bias=0.2)
+    a.part(ell([13, 0, 19, 12]), ("wood", "carshade"), "blob", light=(0.3, 0.3))
+    a.part(lambda d: d.ellipse([15, 3, 18, 9], outline=255), ("carshade",), "flat")
+    return a.done(40)
+
+
+def cypress(C):
+    """A tall, slim cypress."""
+    a = Art(C, 10, 32)
+    a.part(rect([4, 28, 5, 31]), WOOD, "cyl")
+    a.part(lambda d: d.ellipse([0, 0, 9, 30], fill=255), GREEN, "cyl", bias=-0.05)
+    return a.done(32)
+
+
+def cactus2(C):
+    """A young cactus: one ribbed column and a single arm."""
+    a = Art(C, 12, 30)
+    a.part(lambda d: d.rounded_rectangle([5, 1, 9, 29], 2, fill=255), GREEN, "cyl", bias=-0.05)
+    a.part(lambda d: (d.rounded_rectangle([1, 9, 4, 19], 2, fill=255), d.rectangle([3, 16, 6, 19], fill=255)),
+           GREEN, "cyl", bias=-0.05)
+    for y in range(3, 28, 2):
+        a.dot(7, y, "darkleaf")
+    for x, y in ((5, 6), (9, 14), (5, 22), (1, 12)):
+        a.dot(x, y, "white")
+    return a.done(36)
+
+
+def barrel(C):
+    """A squat barrel cactus with a crown of red flowers."""
+    a = Art(C, 12, 11)
+    a.part(ell([0, 1, 11, 14]), GREEN, "cyl", bias=-0.05)
+    for x in (3, 6, 9):
+        a.line([(x, 3), (x, 10)], "darkleaf")
+    a.part(ell([3, 0, 8, 3]), ("carbody", "carshade"), "blob")
+    return a.done(36)
+
+
+def joshua(C):
+    """A desert yucca tree: a shaggy branching trunk with spiky leaf tufts."""
+    a = Art(C, 26, 34)
+    for pts, w in ((((13, 33), (13, 18)), 3), (((13, 20), (6, 12), (5, 6)), 2), (((13, 19), (19, 12), (21, 8)), 2),
+                   (((13, 18), (14, 8)), 2)):
+        a.line(list(pts), "wood", width=w)
+        a.line(list(pts), "carshade")
+    for cx, cy in ((5, 5), (21, 7), (14, 6)):
+        for k in range(9):                         # spiky leaves, the lowest ones drooping
+            q = math.radians(-170 + k * 20)
+            a.line([(cx, cy), (cx + 5 * math.cos(q), cy + 4 * math.sin(q) + (2 if k in (0, 8) else 0))], "darkleaf")
+        a.part(ell([cx - 2, cy - 2, cx + 2, cy + 2]), GREEN, "blob")
+    return a.done(32)
+
+
+def spire(C):
+    """A jagged black lava spire with a glowing seam."""
+    a = Art(C, 14, 28)
+    a.part(poly([(0, 27), (3, 12), (5, 14), (7, 1), (9, 9), (11, 7), (13, 27)]), ("stone", "cardark"), "cyl",
+           bias=0.35)
+    a.line([(7, 6), (6, 14), (8, 20), (7, 26)], "carbody")
+    a.dot(6, 14, "white")
+    return a.done(36)
+
+
+def deadtree(C):
+    """A charred dead tree: a bare black trunk and crooked branches."""
+    a = Art(C, 18, 28)
+    for pts, w in ((((9, 27), (9, 12), (8, 6)), 2), (((9, 16), (4, 10), (2, 4)), 1), (((9, 14), (14, 9), (15, 3)), 1),
+                   (((8, 8), (11, 4)), 1), (((4, 10), (6, 5)), 1)):
+        a.line(list(pts), "cardark", width=w)
+    a.line([(9, 26), (9, 20)], "stone")
+    return a.done(36, outline=False)
 
 
 # ---------------------------------------------------------------- common

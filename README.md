@@ -12,6 +12,8 @@ Drive a red convertible down a coast highway, through city traffic, pine forests
 - **A car that moves.** The convertible leans as you steer, and its nose rises on climbs and dips on descents: 15 frames in all.
 - **16-bit style art** in 16 colours: shaded, dithered scenery, layered backdrops and dithered skies, with a new look for each stage.
 - **Records on the SD card.** The top 10 scores and the fastest run to each goal are saved with your initials.
+- **A car radio with 5 stations.** Tune an old-style dial to synth-pop, funk, surf rock, a beach groove or a slow cruise, with static in between. All the music is original and synthesised by a script.
+- **Sound effects:** the engine follows your speed, tyres squeal in fast curves, plus crashes, gear changes, low-time beeps and jingles for checkpoints, the goal and game over.
 - **Two gears.** LOW pulls hard from a standstill but tops out early; HIGH is slow off the line but reaches full speed.
 
 All the screenshots in this file come from the engine's PC preview tool, which draws a view exactly as the game does on the device. They show the scene only; on the device the HUD (score, time, speed, gear and a route map) is drawn over it.
@@ -93,6 +95,16 @@ Press **Start** on the title screen. After the countdown the clock starts.
 
 If saving fails (no card, a full or write-protected card, or another SD error), the game shows a **COULD NOT SAVE RECORDS** box with the reason and carries on after you press Start. The new records still count until you switch off, and the next save that works writes them to the card. A missing `scores.dat` is fine (the tables start empty). If `scores.dat` is there but can't be read when the game starts, the title shows a **COULD NOT READ RECORDS** box and the game is played without the old records; it then won't save for the rest of the session, so the old file is never written over. Restart once the card is fixed.
 
+**Radio:** after Start on the title, and on the pause screen, the car radio comes up. Press Left or Right once to go to the next station that way: the needle slides across the dial by itself, through the static, and the station's music starts when it arrives. Up/Down switches the radio off (sound effects only) and on again. Start goes (or resumes); Back returns to the title (or ends the run). The station keeps playing between runs.
+
+| Dial | Station | Music |
+|---|---|---|
+| 88.9 | WAVE FM | Synth-pop |
+| 92.7 | FUNK 92 | Slow funk |
+| 97.3 | SURF 97 | Surf rock |
+| 101.9 | SOL Y MAR | Beach groove |
+| 106.1 | CRUISE 106 | Coastal cruise |
+
 ### Controls
 
 | Action | Keyboard | Gamepad |
@@ -104,6 +116,7 @@ If saving fails (no card, a full or write-protected card, or another SD error), 
 | Pause | P or Esc | Start |
 | Start / confirm | Enter or Space | A |
 | Next page on the title screen | Left / Right | D-pad |
+| Tune the radio / radio on or off | Left / Right, Up / Down | D-pad |
 | End the run (on the pause screen) | Esc | B |
 | Quit the game (on the title screen) | Esc | B |
 
@@ -129,8 +142,9 @@ You need a **Pico Computer 3** with the `PicoMitePC3` firmware, the default `OPT
 
    ```
    pacific/
-     pacific.bas  game.inc  hud.inc  scores.inc  shapes.dat
+     pacific.bas  game.inc  hud.inc  scores.inc  radio.inc  shapes.dat
      engine/      (the .inc files; tools/ and docs/ are optional)
+     music/       (station1.mod ... station5.mod, sfx.mod)
      tracks/      (stage01.trk ... stage15.trk, route.dat)
      sprites/     (the sheet PNGs and bg/)
    ```
@@ -156,16 +170,21 @@ The game runs on [pico-race-engine](https://github.com/leonicolas/pico-race-engi
 | `game.inc` | Title, the run loop, checkpoint timer, gears, score, results |
 | `hud.inc` | The HUD and the route map, drawn on a layer over the scene |
 | `scores.inc` | Records: top 10 and best times, saved to `scores.dat`, initials entry |
+| `radio.inc` | The radio screen and dial, station switching, the game's sound effects |
+| `music/` | The 5 stations and the effects, as MOD files (generated) |
 | `shapes.dat` | Pinned colours, the car frames, traffic and scenery sprites (partly generated) |
 | `tracks/` | The 15 stages and `route.dat` (generated) |
 | `sprites/` | Sprite sheets, clouds and stage backdrops (`bg/`) |
-| `tools/` | Python scripts that make the art and the stages |
+| `tools/` | Python scripts that make the art, the stages and the music |
 
-All the tools need Python 3 and Pillow, and run on a PC:
+All the tools need Python 3 and Pillow (`make_music.py` needs NumPy), and run on a PC:
 
 ```sh
 # rebuild the 15 stages and route.dat from the table in the script
 python3 tools/make_stages.py
+
+# rebuild the 5 radio stations and the sound effects (music/*.mod)
+python3 tools/make_music.py
 
 # check the program and all its data, as the device would see it
 python3 engine/tools/check.py pacific.bas
@@ -190,4 +209,4 @@ Sprites are drawn with the 9 pinned colours in the GIMP palette, which look the 
 
 ---
 
-Pacific Run is an original game: its name, car, stages and art are its own and do not reproduce any existing game.
+Pacific Run is an original game: its name, car, stages, art and music are its own and do not reproduce any existing game.

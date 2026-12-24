@@ -38,7 +38,7 @@ import pngcode  # noqa: E402
 
 BG_DIR = os.path.join("sprites", "bg")
 MAX_BG_COLOURS = 4
-MAX_VISIBLE = 14               # roadside objects in any 60-segment stretch (the draw distance)
+MAX_VISIBLE = 10               # roadside objects in any 60-segment stretch (the draw distance)
 ROWS = 5
 LENGTH = 1500                  # segments of road per stage before the fork / goal
 FORK_LEN = 40
@@ -54,49 +54,49 @@ DARKLEAF = (24, 92, 48)        # the pinned dark green
 STAGES = [
     ("Sunset Shore", (30, 80, 200), (150, 220, 250), (40, 170, 190), (230, 200, 120), (218, 186, 104), RED,
      [("HILLS", 92, 28, 0.25, 11, (150, 190, 210), (185, 215, 228))],
-     [("palm", -1.7, 9), ("palm", 1.8, 11), ("umbrella", 2.6, 23), ("lighthouse", -3.2, 151)], 3, 3, None),
+     [("palm|palm2", -1.9, 16, 0.6), ("palm2|palm|shrub", 2.0, 19, 0.6), ("umbrella|shrub", 2.8, 31, 0.5), ("lighthouse", -3.4, 211, 0.3), ("lifeguard", 3.2, 157, 0.3)], 3, 3, None),
     ("Redwood Pass", (30, 80, 200), (170, 210, 240), (40, 90, 60), (30, 110, 50), (24, 96, 42), (170, 80, 40),
      [("MOUNTAINS", 76, 44, 0.2, 21, (90, 120, 140), (130, 160, 180))],
-     [("pine", -1.6, 5), ("pine", 1.7, 6), ("logs", 2.4, 41)], 5, 6, None),
+     [("pine|youngpine|pine|oak", -1.8, 9, 0.7), ("pine|youngpine|fern", 1.9, 11, 0.7), ("logs|fern", 2.6, 61, 0.5), ("oak|pine", -3.0, 23, 0.6)], 5, 6, None),
     ("Salt Flats", (110, 160, 230), (240, 245, 250), (235, 230, 225), (240, 238, 232), (228, 226, 220), (230, 120, 150),
      [("MOUNTAINS", 96, 24, 0.15, 31, (190, 190, 210), (215, 215, 230))],
-     [("pole", -1.5, 12), ("pole", 1.5, 12), ("stone", 3.0, 67)], 2, 1, None),
+     [("telepole", -2.2, 37, 0), ("post", 1.5, 21, 0), ("stone|drybush", 3.0, 71, 0.6), ("drybush", -2.8, 43, 0.7)], 2, 1, None),
     ("Harbor Lights", (40, 90, 200), (250, 200, 160), (40, 110, 170), STONE, (138, 138, 144), (250, 140, 30),
      [("CITY", 88, 32, 0.3, 41, (90, 100, 130), (240, 220, 140))],
-     [("crane", -2.6, 37), ("buoy", 1.9, 13), ("billboard", 2.8, 61)], 4, 2, None),
+     [("lamp", -1.6, 24, 0), ("lamp", 1.6, 24, 0), ("crane", -2.8, 53, 0.3), ("buoy|citytree", 2.0, 29, 0.6), ("billboard|citytree", 3.0, 89, 0.4)], 4, 2, None),
     ("Vineyard Hills", (30, 80, 200), (150, 220, 250), (120, 140, 60), (130, 140, 60), (118, 128, 52), WINE,
      [("HILLS", 84, 36, 0.3, 51, (100, 130, 70), (130, 150, 80))],
-     [("vines", -1.8, 4), ("vines", 1.8, 4), ("farmhouse", -3.0, 97)], 4, 5, None),
+     [("vines", -1.9, 9, 0.3), ("vines|cypress", 1.9, 11, 0.5), ("farmhouse|orchard", -3.2, 113, 0.4), ("cypress|orchard|haybale", 3.0, 37, 0.6)], 4, 5, None),
     ("Mesa Highway", (30, 80, 200), (230, 200, 150), (190, 110, 70), (180, 90, 50), (166, 80, 44), (210, 150, 40),
      [("MOUNTAINS", 84, 36, 0.2, 61, (170, 90, 60), (200, 140, 90))],
-     [("cactus", -1.7, 11), ("cactus", 2.1, 17), ("butte", 3.2, 83)], 3, 3, None),
+     [("cactus|cactus2|barrel", -1.8, 17, 0.7), ("cactus2|cactus|sage", 2.1, 21, 0.7), ("butte", 3.4, 109, 0.3), ("joshua|sage|boulder", -2.9, 43, 0.6)], 3, 3, None),
     ("Cliffside", (30, 80, 200), (150, 220, 250), (40, 150, 190), (70, 160, 70), (60, 146, 62), RED,
      [("MOUNTAINS", 86, 34, 0.25, 71, (235, 235, 225), (200, 200, 190))],
-     [("fence", 1.6, 3), ("farmhouse", -2.8, 113)], 6, 4, None),
+     [("fence", 1.6, 4, 0), ("farmhouse", -3.0, 131, 0.3), ("cypress|orchard", -2.0, 27, 0.6), ("haybale", 2.6, 53, 0.5)], 6, 4, None),
     ("Fog Bay", (140, 150, 160), (230, 232, 235), (130, 150, 170), (110, 125, 140), (100, 115, 130), (200, 60, 50),
      [("CITY", 92, 28, 0.2, 81, (150, 160, 175), (200, 60, 50))],
-     [("tower", -2.6, 29), ("buoy", 1.8, 9), ("buoy", -1.8, 15)], 3, 2, None),
+     [("tower", -2.8, 41, 0.4), ("buoy", 1.9, 19, 0.6), ("buoy|lamp", -1.9, 23, 0.6), ("citytree|lamp", 2.8, 47, 0.5)], 3, 2, None),
     ("Lava Fields", (40, 80, 180), (250, 150, 60), (40, 35, 40), (45, 40, 45), (58, 52, 56), (250, 110, 20),
      [("MOUNTAINS", 80, 40, 0.2, 91, (70, 50, 50), (240, 110, 30))],
-     [("lavarock", -1.8, 7), ("lavarock", 2.0, 9), ("vent", 3.0, 31)], 4, 4, None),
+     [("lavarock|spire", -1.9, 13, 0.7), ("lavarock|deadtree|spire", 2.1, 15, 0.7), ("vent", 3.2, 47, 0.4), ("deadtree", -3.0, 37, 0.6)], 4, 4, None),
     ("Dune Sea", (40, 90, 200), (240, 210, 120), (220, 180, 90), (225, 185, 95), (212, 172, 86), RED,
      [("HILLS", 88, 32, 0.25, 101, (210, 160, 80), (235, 195, 110))],
-     [("palm", -2.2, 29), ("palm", 2.4, 37)], 3, 6, None),
+     [("palm|palm2", -2.3, 41, 0.7), ("palm2|shrub", 2.5, 53, 0.7), ("shrub", -3.2, 67, 0.6)], 3, 6, None),
     ("Snowline", (40, 100, 220), (240, 245, 255), (225, 235, 245), (240, 245, 250), (225, 232, 240), DARKLEAF,
      [("MOUNTAINS", 78, 42, 0.2, 111, (150, 170, 200), WHITE)],
-     [("snowpine", -1.6, 6), ("snowpine", 1.7, 7), ("chalet", 3.0, 89)], 5, 6, "Snowline Lodge"),
+     [("snowpine|snowyoung", -1.8, 9, 0.7), ("snowpine|snowyoung|snowrock", 1.9, 11, 0.7), ("chalet", 3.2, 113, 0.3), ("snowrock|snowyoung", -3.0, 29, 0.6)], 5, 6, "Snowline Lodge"),
     ("Neon City", (20, 20, 70), (200, 60, 160), (40, 40, 60), (60, 60, 70), (52, 52, 62), (250, 60, 180),
      [("CITY", 80, 40, 0.3, 121, (30, 30, 60), (250, 80, 200))],
-     [("tower", -2.0, 7), ("tower", 2.1, 9), ("billboard", -3.0, 23)], 4, 1, "Neon Plaza"),
+     [("tower", -2.1, 11, 0.4), ("tower", 2.2, 13, 0.4), ("billboard", -3.2, 37, 0.3), ("lamp", 1.6, 17, 0)], 4, 1, "Neon Plaza"),
     ("Canyon Run", (30, 80, 200), (250, 200, 160), (170, 80, 50), (170, 80, 50), (156, 72, 44), (140, 170, 120),
      [("MOUNTAINS", 80, 40, 0.2, 131, (150, 70, 45), (200, 120, 80))],
-     [("boulder", -1.7, 8), ("boulder", 1.9, 11), ("rockarch", 3.0, 71)], 6, 4, "Canyon Gate"),
+     [("boulder|sage", -1.8, 13, 0.7), ("boulder|cactus2", 2.0, 17, 0.7), ("rockarch|butte", 3.3, 97, 0.3)], 6, 4, "Canyon Gate"),
     ("Storm Coast", (80, 90, 110), (170, 175, 180), (60, 90, 100), (40, 90, 55), (34, 80, 48), WHITE,
      [("HILLS", 90, 30, 0.25, 141, (70, 90, 90), (220, 230, 230))],
-     [("lighthouse", -3.0, 97), ("palm", 2.2, 23), ("palm", -2.0, 31)], 5, 3, "Storm Point"),
+     [("lighthouse", -3.2, 151, 0.3), ("palm|palm2|shrub", 2.3, 29, 0.7), ("palm2|shrub", -2.1, 37, 0.7)], 5, 3, "Storm Point"),
     ("Aurora Plain", (20, 30, 80), (60, 170, 160), (90, 110, 90), (110, 120, 90), (100, 110, 82), (80, 220, 140),
      [("HILLS", 86, 34, 0.2, 151, (50, 80, 90), (80, 220, 140))],
-     [("stone", -2.0, 19), ("stone", 2.3, 23), ("pole", 1.5, 15)], 2, 2, "Aurora Camp"),
+     [("stone|drybush", -2.2, 29, 0.7), ("stone", 2.5, 37, 0.6), ("telepole", 1.7, 31, 0), ("post", -1.5, 25, 0)], 2, 2, "Aurora Camp"),
 ]
 # time added at each row's checkpoints (rows 1-4); the run starts with 75 s
 TIME = {1: 45, 2: 42, 3: 40, 4: 38}
@@ -159,8 +159,10 @@ def stage(n, bg_png=None, thin=1.0):
     L += [col("far", far), col("grass1", g1), col("grass2", g2),
           col("road1", (128, 128, 136)), col("road2", STONE),
           col("rumble1", WHITE), col("rumble2", acc), col("lane", WHITE)]
-    for k, (shape, x, every) in enumerate(deco):
-        L.append(f"DECO, {k}, {shape}, {x}, {math.ceil(every * thin)}")
+    for k, (shapes, x, every, spread) in enumerate(deco):
+        # shapes "a|b": a random pick each time; spread: random gaps and
+        # distances from the road (engine DECO), seeded per stage and slot
+        L.append(f"DECO, {k}, {shapes}, {x}, {math.ceil(every * thin)}, {spread}, {n * 10 + k}")
     L.append("STRAIGHT, 60")
     L += road(rng, curvy, hilly)
     if goal is None:

@@ -15,16 +15,16 @@ PLAYER, car
 VEHICLES, car_21, car_01, car_41, car_21
 TRAFFIC, sedan, van, truck, hatch
 SHEET, sprites/vehicles.png, 116
-SPRITE, car_01, SOLID, 0.15, 32, 98, 44, 17, 0.4256, 22
-SPRITE, car_11, SOLID, 0.15, 76, 98, 37, 17, 0.3579, 18
-SPRITE, car_21, SOLID, 0.15, 113, 98, 32, 17, 0.3095, 16
-SPRITE, car_31, SOLID, 0.15, 145, 98, 37, 17, 0.3579, 19
-SPRITE, car_41, SOLID, 0.15, 182, 98, 44, 17, 0.4256, 22
 SPRITE, car_00, SOLID, 0.15, 100, 77, 44, 19, 0.4256, 22
 SPRITE, car_10, SOLID, 0.15, 144, 77, 37, 19, 0.3579, 18
 SPRITE, car_20, SOLID, 0.15, 0, 98, 32, 18, 0.3095, 16
 SPRITE, car_30, SOLID, 0.15, 181, 77, 37, 19, 0.3579, 19
 SPRITE, car_40, SOLID, 0.15, 218, 77, 44, 19, 0.4256, 22
+SPRITE, car_01, SOLID, 0.15, 32, 98, 44, 17, 0.4256, 22
+SPRITE, car_11, SOLID, 0.15, 76, 98, 37, 17, 0.3579, 18
+SPRITE, car_21, SOLID, 0.15, 113, 98, 32, 17, 0.3095, 16
+SPRITE, car_31, SOLID, 0.15, 145, 98, 37, 17, 0.3579, 19
+SPRITE, car_41, SOLID, 0.15, 182, 98, 44, 17, 0.4256, 22
 SPRITE, car_02, SOLID, 0.15, 34, 44, 44, 23, 0.4256, 22
 SPRITE, car_12, SOLID, 0.15, 122, 44, 37, 22, 0.3579, 18
 SPRITE, car_22, SOLID, 0.15, 280, 44, 32, 21, 0.3095, 16
@@ -45,33 +45,55 @@ SPRITE, hatch_r, SOLID, 0.15, 67, 77, 33, 20, 0.3192, 18
 SPRITE, forksign, SOLID, 0.1, 0, 0, 30, 44, 0.8333, 15
 SPRITE, goalarch, DECO, 0.1, 252, 0, 48, 34, 3.0000, 24
 SHEET, sprites/coast.png, 58
-SPRITE, palm, SOLID, 0.2, 18, 0, 24, 40, 0.6667, 12
-SPRITE, umbrella, SOLID, 0.3, 42, 0, 32, 30, 1.0000, 16
+SPRITE, palm, SOLID, 0.2, 42, 0, 24, 40, 0.6667, 12
+SPRITE, umbrella, SOLID, 0.3, 96, 0, 32, 30, 1.0000, 16
 SPRITE, lighthouse, SOLID, 0.22, 0, 0, 18, 58, 0.7500, 9
+SPRITE, palm2, SOLID, 0.2, 18, 0, 24, 44, 0.6667, 12
+SPRITE, shrub, SOLID, 0.18, 128, 0, 22, 14, 0.6111, 11
+SPRITE, lifeguard, SOLID, 0.28, 66, 0, 30, 36, 0.9375, 15
 SHEET, sprites/forest.png, 52
 SPRITE, pine, SOLID, 0.24, 0, 0, 26, 52, 0.8125, 13
 SPRITE, snowpine, SOLID, 0.24, 26, 0, 26, 52, 0.8125, 13
-SPRITE, logs, SOLID, 0.25, 90, 0, 30, 16, 0.8333, 15
-SPRITE, chalet, SOLID, 0.36, 52, 0, 38, 34, 1.1875, 19
+SPRITE, logs, SOLID, 0.25, 156, 0, 30, 16, 0.8333, 15
+SPRITE, chalet, SOLID, 0.36, 82, 0, 38, 34, 1.1875, 19
+SPRITE, youngpine, SOLID, 0.17, 120, 0, 18, 34, 0.5625, 9
+SPRITE, snowyoung, SOLID, 0.17, 138, 0, 18, 34, 0.5625, 9
+SPRITE, oak, SOLID, 0.28, 52, 0, 30, 40, 0.9375, 15
+SPRITE, fern, SOLID, 0.17, 186, 0, 20, 12, 0.5556, 10
+SPRITE, snowrock, SOLID, 0.16, 206, 0, 22, 12, 0.5500, 11
 SHEET, sprites/plain.png, 52
-SPRITE, pole, SOLID, 0.03, 24, 0, 4, 30, 0.1000, 2
-SPRITE, stone, SOLID, 0.13, 28, 0, 16, 28, 0.4444, 8
+SPRITE, pole, SOLID, 0.03, 38, 0, 4, 30, 0.1000, 2
+SPRITE, stone, SOLID, 0.13, 42, 0, 16, 28, 0.4444, 8
 SPRITE, windmill, SOLID, 0.24, 0, 0, 24, 52, 0.8000, 12
+SPRITE, telepole, SOLID, 0.14, 24, 0, 14, 50, 0.4667, 7
+SPRITE, post, SOLID, 0.03, 58, 0, 4, 14, 0.1000, 2
+SPRITE, drybush, SOLID, 0.13, 62, 0, 18, 10, 0.4500, 9
 SHEET, sprites/harbour.png, 56
 SPRITE, crane, SOLID, 0.6, 22, 0, 40, 48, 2.0000, 20
-SPRITE, buoy, SOLID, 0.09, 106, 0, 12, 18, 0.3000, 6
+SPRITE, buoy, SOLID, 0.09, 136, 0, 12, 18, 0.3000, 6
 SPRITE, tower, SOLID, 0.37, 0, 0, 22, 56, 1.2222, 11
-SPRITE, billboard, SOLID, 0.44, 62, 0, 44, 34, 1.4667, 22
+SPRITE, billboard, SOLID, 0.44, 74, 0, 44, 34, 1.4667, 22
+SPRITE, lamp, SOLID, 0.12, 62, 0, 12, 48, 0.4000, 6
+SPRITE, citytree, SOLID, 0.18, 118, 0, 18, 30, 0.6000, 9
 SHEET, sprites/farm.png, 32
-SPRITE, vines, SOLID, 0.26, 44, 0, 34, 20, 0.8500, 17
+SPRITE, vines, SOLID, 0.26, 78, 0, 34, 20, 0.8500, 17
 SPRITE, farmhouse, SOLID, 0.44, 0, 0, 44, 32, 1.4667, 22
-SPRITE, fence, SOLID, 0.3, 78, 0, 40, 12, 1.0000, 20
+SPRITE, fence, SOLID, 0.3, 132, 0, 40, 12, 1.0000, 20
+SPRITE, orchard, SOLID, 0.22, 54, 0, 24, 30, 0.7500, 12
+SPRITE, haybale, SOLID, 0.15, 112, 0, 20, 13, 0.5000, 10
+SPRITE, cypress, SOLID, 0.09, 44, 0, 10, 32, 0.3125, 5
 SHEET, sprites/desert.png, 36
 SPRITE, cactus, SOLID, 0.15, 0, 0, 18, 36, 0.5000, 9
-SPRITE, butte, SOLID, 0.5, 58, 0, 40, 26, 1.6667, 20
-SPRITE, rockarch, SOLID, 0.6, 18, 0, 40, 30, 2.0000, 20
-SPRITE, boulder, SOLID, 0.18, 98, 0, 24, 13, 0.6000, 12
+SPRITE, butte, SOLID, 0.5, 96, 0, 40, 26, 1.6667, 20
+SPRITE, rockarch, SOLID, 0.6, 44, 0, 40, 30, 2.0000, 20
+SPRITE, boulder, SOLID, 0.18, 136, 0, 24, 13, 0.6000, 12
+SPRITE, cactus2, SOLID, 0.1, 84, 0, 12, 30, 0.3333, 6
+SPRITE, barrel, SOLID, 0.1, 160, 0, 12, 11, 0.3333, 6
+SPRITE, joshua, SOLID, 0.24, 18, 0, 26, 34, 0.8125, 13
+SPRITE, sage, SOLID, 0.12, 172, 0, 16, 9, 0.4000, 8
 SHEET, sprites/lava.png, 30
 SPRITE, vent, SOLID, 0.23, 0, 0, 28, 30, 0.7778, 14
-SPRITE, lavarock, SOLID, 0.18, 28, 0, 24, 13, 0.6000, 12
+SPRITE, lavarock, SOLID, 0.18, 60, 0, 24, 13, 0.6000, 12
+SPRITE, spire, SOLID, 0.12, 28, 0, 14, 28, 0.3889, 7
+SPRITE, deadtree, SOLID, 0.15, 42, 0, 18, 28, 0.5000, 9
 ' <<< sprites

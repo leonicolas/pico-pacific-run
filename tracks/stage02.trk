@@ -20,9 +20,10 @@ COLOR, road2, 150, 150, 160
 COLOR, rumble1, 250, 250, 250
 COLOR, rumble2, 170, 80, 40
 COLOR, lane, 250, 250, 250
-DECO, 0, pine, -1.6, 10
-DECO, 1, pine, 1.7, 12
-DECO, 2, logs, 2.4, 78
+DECO, 0, pine|youngpine|pine|oak, -1.8, 24, 0.7, 20
+DECO, 1, pine|youngpine|fern, 1.9, 29, 0.7, 21
+DECO, 2, logs|fern, 2.6, 160, 0.5, 22
+DECO, 3, oak|pine, -3.0, 61, 0.6, 23
 STRAIGHT, 60
 SEG, 28, 48, 19, 2, 8
 SEG, 17, 75, 31, -1, 0

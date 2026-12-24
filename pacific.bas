@@ -27,6 +27,7 @@ OPTION DEFAULT NONE
 #INCLUDE "game.inc"
 #INCLUDE "hud.inc"
 #INCLUDE "scores.inc"
+#INCLUDE "radio.inc"
 
 Main
 END

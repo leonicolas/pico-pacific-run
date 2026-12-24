@@ -258,13 +258,22 @@ def rgba(c):
 # the sheets, in shapes.dat order: the vehicles and the signs every stage
 # needs, then one sheet per scenery theme (a stage loads its theme's only)
 THEMES = [
-    ("coast", [("palm", SC.palm), ("umbrella", SC.umbrella), ("lighthouse", SC.lighthouse)]),
-    ("forest", [("pine", SC.pine), ("snowpine", lambda C: SC.pine(C, snow=True)), ("logs", SC.logs), ("chalet", SC.chalet)]),
-    ("plain", [("pole", SC.pole), ("stone", SC.stone), ("windmill", SC.windmill)]),
-    ("harbour", [("crane", SC.crane), ("buoy", SC.buoy), ("tower", SC.tower), ("billboard", SC.billboard)]),
-    ("farm", [("vines", SC.vines), ("farmhouse", SC.farmhouse), ("fence", SC.fence)]),
-    ("desert", [("cactus", SC.cactus), ("butte", SC.butte), ("rockarch", SC.rockarch), ("boulder", SC.boulder)]),
-    ("lava", [("vent", SC.vent), ("lavarock", lambda C: SC.boulder(C, dark=True))]),
+    ("coast", [("palm", SC.palm), ("umbrella", SC.umbrella), ("lighthouse", SC.lighthouse),
+               ("palm2", lambda C: SC.palm(C, other=True)), ("shrub", SC.bush), ("lifeguard", SC.lifeguard)]),
+    ("forest", [("pine", SC.pine), ("snowpine", lambda C: SC.pine(C, snow=True)), ("logs", SC.logs), ("chalet", SC.chalet),
+                ("youngpine", SC.young_pine), ("snowyoung", lambda C: SC.young_pine(C, snow=True)), ("oak", SC.oak),
+                ("fern", lambda C: SC.bush(C, 20, 12, seed=1)), ("snowrock", SC.snow_rock)]),
+    ("plain", [("pole", SC.pole), ("stone", SC.stone), ("windmill", SC.windmill), ("telepole", SC.telepole),
+               ("post", SC.post), ("drybush", SC.drybush)]),
+    ("harbour", [("crane", SC.crane), ("buoy", SC.buoy), ("tower", SC.tower), ("billboard", SC.billboard),
+                 ("lamp", SC.lamp), ("citytree", SC.citytree)]),
+    ("farm", [("vines", SC.vines), ("farmhouse", SC.farmhouse), ("fence", SC.fence), ("orchard", SC.orchard),
+              ("haybale", SC.haybale), ("cypress", SC.cypress)]),
+    ("desert", [("cactus", SC.cactus), ("butte", SC.butte), ("rockarch", SC.rockarch), ("boulder", SC.boulder),
+                ("cactus2", SC.cactus2), ("barrel", SC.barrel), ("joshua", SC.joshua),
+                ("sage", lambda C: SC.drybush(C, 16, 9))]),
+    ("lava", [("vent", SC.vent), ("lavarock", lambda C: SC.boulder(C, dark=True)), ("spire", SC.spire),
+              ("deadtree", SC.deadtree)]),
 ]
 DECO_ONLY = {"goalarch"}
 
@@ -371,10 +380,15 @@ def scenery():
         f = [x.strip() for x in l.split(",")]
         if f[0] == "SPRITE":
             cells[f[1]] = tuple(int(v) for v in f[4:8])
+    sheet = None
     for l in open(os.path.join(ROOT, "shapes.dat")):
         f = [x.strip() for x in l.split(",")]
-        if f[0] == "SPRITE" and f[1] in cells and cells[f[1]] != tuple(int(v) for v in f[4:8]):
+        if f[0] == "SHEET":
+            sheet = f[1]
+        # the hand-made vehicles sheet must keep its layout; theme sheets are redrawn whole
+        if f[0] == "SPRITE" and sheet.endswith("vehicles.png") and f[1] in cells and cells[f[1]] != tuple(int(v) for v in f[4:8]):
             raise SystemExit(f"{f[1]} moved: run make_art.py with no option to rebuild the layout")
+    write_block(os.path.join(ROOT, "shapes.dat"), block)
     pal = pinned_palette()
     slots = pin_slots()
     names = {slots[n]: c for n, c in COLOURS.items()}

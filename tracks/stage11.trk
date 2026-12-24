@@ -18,9 +18,10 @@ COLOR, road2, 150, 150, 160
 COLOR, rumble1, 250, 250, 250
 COLOR, rumble2, 24, 92, 48
 COLOR, lane, 250, 250, 250
-DECO, 0, snowpine, -1.6, 10
-DECO, 1, snowpine, 1.7, 11
-DECO, 2, chalet, 3.0, 137
+DECO, 0, snowpine|snowyoung, -1.8, 19, 0.7, 110
+DECO, 1, snowpine|snowyoung|snowrock, 1.9, 23, 0.7, 111
+DECO, 2, chalet, 3.2, 231, 0.3, 112
+DECO, 3, snowrock|snowyoung, -3.0, 60, 0.6, 113
 STRAIGHT, 60
 SEG, 15, 73, 20, 4, 4
 SEG, 18, 79, 36, 5, -10

@@ -18,9 +18,10 @@ COLOR, road2, 150, 150, 160
 COLOR, rumble1, 250, 250, 250
 COLOR, rumble2, 100, 4, 8
 COLOR, lane, 250, 250, 250
-DECO, 0, vines, -1.8, 10
-DECO, 1, vines, 1.8, 10
-DECO, 2, farmhouse, -3.0, 234
+DECO, 0, vines, -1.9, 17, 0.3, 50
+DECO, 1, vines|cypress, 1.9, 21, 0.5, 51
+DECO, 2, farmhouse|orchard, -3.2, 208, 0.4, 52
+DECO, 3, cypress|orchard|haybale, 3.0, 68, 0.6, 53
 STRAIGHT, 60
 SEG, 27, 88, 28, 0, 8
 SEG, 24, 65, 32, 1, 8

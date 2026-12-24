@@ -18,9 +18,10 @@ COLOR, road2, 150, 150, 160
 COLOR, rumble1, 250, 250, 250
 COLOR, rumble2, 80, 220, 140
 COLOR, lane, 250, 250, 250
-DECO, 0, stone, -2.0, 19
-DECO, 1, stone, 2.3, 23
-DECO, 2, pole, 1.5, 15
+DECO, 0, stone|drybush, -2.2, 33, 0.7, 150
+DECO, 1, stone, 2.5, 42, 0.6, 151
+DECO, 2, telepole, 1.7, 35, 0, 152
+DECO, 3, post, -1.5, 29, 0, 153
 STRAIGHT, 60
 STRAIGHT, 49
 SEG, 30, 87, 37, 0, 2

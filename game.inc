@@ -1,7 +1,7 @@
 ' ============================================================================
 ' game.inc - one run: title over the start line, countdown, the checkpoint
 ' timer, gears, score, distance and run time, then TIME UP or GOAL, the
-' result and any new record (scores.inc).
+' result and any new record (scores.inc). Sound: radio.inc.
 ' ============================================================================
 
 CONST START_TIME! = 75.0        ' seconds on the clock at the start
@@ -21,6 +21,7 @@ SUB Main
   EngineInit "shapes.dat"
   LoadRoute "tracks/route.dat"
   ScoreLoad
+  RadioInit
   trafficOn% = 1
   spdKmh! = 0.024                ' top speed shows as 288 km/h
   DO
@@ -32,11 +33,17 @@ END SUB
 ' One run from the title. Returns 0 if the player quit from the title.
 FUNCTION RunGame%()
   LOCAL t0!, t1!, dt!
+  AudioQuiet
+  AudioHold 1
   StartRoute
+  AudioHold 0
   HudReset
   RenderFrame
   ScoreLoadNote
-  IF TitleWait%() = 0 THEN EXIT FUNCTION
+  ' the title, then the radio (Back on the radio: the title again)
+  DO
+    IF TitleWait%() = 0 THEN EXIT FUNCTION
+  LOOP UNTIL RadioWait%("RADIO", 0)
   RunGame% = 1
   gTime! = START_TIME!
   gScore! = 0
@@ -48,6 +55,7 @@ FUNCTION RunGame%()
   gSplitAt! = 0
   gNPath% = 1
   gPath%(0) = 1
+  sndBeep% = 0
   SetGear 0
   HudReset
   t0! = TIMER
@@ -62,11 +70,13 @@ FUNCTION RunGame%()
     END IF
     Drive dt!
     IF gOver! > OVER_T! THEN
+      AudioQuiet
       Result "GAME OVER"
       ScoreRecord INT(gScore!), gRun!, 0, ""
       EXIT FUNCTION
     END IF
     EngineStep dt!
+    SoundUpdate
     IF stageEvt% = 1 THEN
       ' checkpoint: the new stage is loaded (do not count the load time)
       stageEvt% = 0
@@ -75,6 +85,7 @@ FUNCTION RunGame%()
       gPath%(gNPath%) = curStage%
       INC gNPath%
       AddSplit
+      GameSfx 2
       ShowMsg "CHECKPOINT +" + STR$(lastBonus!) + "S", 2
       HudReset
       t0! = TIMER
@@ -83,9 +94,11 @@ FUNCTION RunGame%()
       gGoal% = INT(gTime!) * BONUS_K%
       INC gScore!, gGoal%
       AddSplit
+      GameSfx 3
       ShowMsg "GOAL!", 4
     END IF
     IF raceState% = RS_DONE% AND doneT! > 4 THEN
+      AudioQuiet
       Result "GOAL - " + goalName$
       ScoreRecord INT(gScore!), gRun!, curStage%, goalName$
       EXIT FUNCTION
@@ -109,6 +122,7 @@ SUB Drive(dt!)
     INC gTime!, -dt!
     IF gTime! <= 0 THEN
       gTime! = 0
+      GameSfx 4
       ShowMsg "TIME UP", 3
     END IF
   END IF
@@ -126,7 +140,7 @@ END SUB
 SUB SetGear(g%)
   gGear% = g%
   IF g% THEN ShowMsg "HIGH", 0.6 ELSE ShowMsg "LOW", 0.6
-  IF raceState% <> RS_RACE% THEN msgT! = 0
+  IF raceState% <> RS_RACE% THEN msgT! = 0 ELSE GameSfx 1
 END SUB
 
 ' The title over the start line, taking turns with the top 10 and the best
@@ -158,19 +172,10 @@ FUNCTION TitleWait%()
   TitleWait% = 1
 END FUNCTION
 
-' Paused until Pause again (1) or Back (0: end the run).
+' Paused: the radio, until Start or Pause (1) or Back (0: end the run).
 FUNCTION PauseWait%()
-  FRAMEBUFFER WRITE L
-  BOX 0, 70, SW%, 44, 0, 0, 0
-  ShadowText HW%, 92, "PAUSED", 3, kHudHi%
-  FRAMEBUFFER WRITE F
-  DO
-    PAUSE 20
-    ReadInput
-    IF inBackP% THEN EXIT FUNCTION
-  LOOP UNTIL inPauseP%
-  hudMsg$ = "?"
-  PauseWait% = 1
+  PauseWait% = RadioWait%("PAUSED", 1)
+  HudReset
 END FUNCTION
 
 ' The end of a run: title t$, distance, run time, stage times and score,
