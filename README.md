@@ -158,6 +158,34 @@ You need a **Pico Computer 3** with the `PicoMitePC3` firmware, the default `OPT
 
    `CMM2 RUN` is required, because it expands the `#INCLUDE` lines. `OPTION COMPILE ON`, set once at the prompt, makes the game run faster.
 
+### On a PC
+
+[pc3host](https://github.com/UKTailwind/pc3host) runs the Pico Computer 3's BASIC on a PC. It translates the program to C and runs it in a window, with the board's own graphics and sound code, the MOD player included.
+
+1. Download the latest release from <https://github.com/UKTailwind/pc3host/releases>:
+   - **Linux** (and WSL): `pc3host_<version>_amd64.deb`, installed with `sudo dpkg -i pc3host_<version>_amd64.deb`.
+     - It installs under `/opt/pc3` and puts the PC3 compiler on the PATH as `pc3cc`.
+     - `pc3` opens a shell where the compiler is plain `cc`, as on the board.
+     - After upgrading, run `pkill pc3d`, so the next program starts the new display server.
+   - **Windows:** `pc3host-<version>-win64.zip`. Unpack it anywhere and run `pc3.cmd`: it opens a command prompt with the tools on the PATH.
+
+2. Clone the game with its engine (step 1 above), then run it from the game's folder:
+
+   ```sh
+   cd pico-pacific-run
+   pc3cc -r pacific.bas          # Windows (in the pc3.cmd prompt): cc -r pacific.bas
+   ```
+
+   `-r` translates, compiles and runs the game. `#INCLUDE` lines are expanded, so `CMM2 RUN` is not needed. The translation leaves `pacific.c` and `pacific.bc` behind; they are ignored by git. Next time you can start the compiled game directly with `bcrun pacific.bc`.
+
+   A window opens at twice the board's size. Set `PC3_SCALE=1` before the first run for 640x480. The sound starts quiet: **Ctrl+Alt+Up** and **Ctrl+Alt+Down** change the volume.
+
+How the PC differs from the board:
+
+- **Controls:** play with the keyboard (see Controls); gamepads are not read on the PC.
+- **Speed:** the frame rate on the PC says nothing about the board's.
+- **Records:** `scores.dat` is written in the game's folder on the PC.
+
 ---
 
 ## Making changes
@@ -175,6 +203,7 @@ The game runs on [pico-race-engine](https://github.com/leonicolas/pico-race-engi
 | `shapes.dat` | Pinned colours, the car frames, traffic and scenery sprites (partly generated) |
 | `tracks/` | The 15 stages and `route.dat` (generated) |
 | `sprites/` | Sprite sheets, clouds and stage backdrops (`bg/`) |
+| `sprites/vehicles.xcf` | GIMP source of the vehicles sheet |
 | `tools/` | Python scripts that make the art, the stages and the music |
 
 All the tools need Python 3 and Pillow (`make_music.py` needs NumPy), and run on a PC:
