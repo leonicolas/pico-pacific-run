@@ -206,7 +206,7 @@ pc3host has no macOS release, and its README covers only Linux, WSL and Windows.
 
 #### In the window
 
-`-r` translates, compiles and runs the game. `#INCLUDE` lines are expanded, so `CMM2 RUN` is not needed. The translation leaves `pacific.c` and `pacific.bc` beside the game; git ignores them.
+`-r` translates, compiles and runs the game. `#INCLUDE` lines are expanded, so `CMM2 RUN` is not needed. The compiled `pacific.bc` is left beside the game; git ignores it.
 
 - **Window size:** the window opens at twice the board's size. Set `PC3_SCALE=1` before the first run for 640x480 (`export PC3_SCALE=1` on Linux, `set PC3_SCALE=1` on Windows).
 - **Volume:** the sound starts quiet. **Ctrl+Alt+Up** and **Ctrl+Alt+Down** change it.
