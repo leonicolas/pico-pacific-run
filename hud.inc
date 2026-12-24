@@ -14,8 +14,8 @@ SUB HudReset
   kAlert% = Col%("carshade")
   FRAMEBUFFER WRITE L
   CLS 0
-  TEXT 4, 3, "SCORE", "LT", 7, 1, kHudDim%, 0
-  TEXT HW%, 3, "TIME", "CT", 7, 1, kHudDim%, 0
+  OutlineText 4, 3, "SCORE", "LT", 7, 1, kHudDim%
+  OutlineText HW%, 3, "TIME", "CT", 7, 1, kHudDim%
   HudMap
   FRAMEBUFFER WRITE F
   hudScore$ = ""
@@ -29,7 +29,8 @@ SUB HudDraw
   FRAMEBUFFER WRITE L
   a$ = STR$(INT(gScore!))
   IF a$ <> hudScore$ THEN
-    TEXT 4, 12, a$ + " ", "LT", 1, 1, kHud%, 0
+    BOX 3, 12, 74, 14, 0, 0, 0
+    OutlineText 4, 13, a$, "LT", 1, 1, kHud%
     hudScore$ = a$
   END IF
   ' white, yellow below 10 s, flashing red below 5 s
@@ -38,8 +39,8 @@ SUB HudDraw
   IF gTime! < 5 AND (INT(gTime! * 4) AND 1) THEN c% = kAlert%
   a$ = STR$(INT(gTime! + 0.99)) + ":" + STR$(c%)
   IF a$ <> hudTime$ THEN
-    BOX HW% - 24, 12, 48, 24, 0, 0, 0
-    TEXT HW%, 12, STR$(INT(gTime! + 0.99)), "CT", 1, 2, c%, 0
+    BOX HW% - 26, 12, 52, 26, 0, 0, 0
+    OutlineText HW%, 13, STR$(INT(gTime! + 0.99)), "CT", 1, 2, c%
     hudTime$ = a$
   END IF
   a$ = STR$(INT(pSpd! * spdKmh!), 3) + " KM/H " + MID$("LOHI", 1 + 2 * gGear%, 2)
@@ -60,7 +61,7 @@ END SUB
 ' bright, the current one boxed (draws on the current write target).
 SUB HudMap
   LOCAL r%, k%, n%, x%, y%, c%, i%, on%
-  TEXT SW% - 4, 3, "STAGE " + STR$(stagesDone% + 1), "RT", 7, 1, kHudDim%, 0
+  OutlineText SW% - 4, 3, "STAGE " + STR$(stagesDone% + 1), "RT", 7, 1, kHudDim%
   n% = 1
   FOR r% = 1 TO routeRows%
     FOR k% = 0 TO r% - 1
@@ -82,4 +83,17 @@ END SUB
 SUB ShadowText(x%, y%, t$, s%, c%)
   TEXT x% + s%, y% + s%, t$, "CM", 1, s%, kMenuBg%, -1
   TEXT x%, y%, t$, "CM", 1, s%, c%, -1
+END SUB
+
+' Text with a 1-pixel dark outline, so the HUD stays readable over white
+' clouds (index 0 is see-through on layer L, so the outline uses the
+' near-black menu background). Clear the area first when redrawing.
+SUB OutlineText(x%, y%, t$, al$, f%, s%, c%)
+  LOCAL dx%, dy%
+  FOR dy% = -1 TO 1
+    FOR dx% = -1 TO 1
+      IF dx% OR dy% THEN TEXT x% + dx%, y% + dy%, t$, al$, f%, s%, kMenuBg%, -1
+    NEXT dx%
+  NEXT dy%
+  TEXT x%, y%, t$, al$, f%, s%, c%, -1
 END SUB
